@@ -1,0 +1,20 @@
+@page
+@model FeSekty.Web.Pages.Routes.CreateModalModel
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    Layout = null;
+}
+
+<form method="post" asp-page="/Routes/CreateModal">
+    <abp-modal>
+        <abp-modal-header title="@L["NewRoute"].Value"></abp-modal-header>
+        <abp-modal-body>
+            <abp-input asp-for="Route.Name" />
+            <abp-input asp-for="Route.DistanceKm" />
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</form>

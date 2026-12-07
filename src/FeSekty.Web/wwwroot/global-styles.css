@@ -9,14 +9,14 @@
     --lpx-primary: #15803d;
     --lpx-secondary: #0b3d26;
 
-    --lpx-logo: url('images/brand/wordmark-white.png');
-    --lpx-logo-icon: url('images/brand/logo-icon.png');
+    --lpx-logo: url('/images/brand/wordmark-white.png');
+    --lpx-logo-icon: url('/images/brand/logo-icon.png');
 }
 
 /* Login / register (account layout) sits on a light background: use the dark wordmark */
 :root .abp-account-layout .lpx-brand-logo {
-    --lpx-logo: url('images/brand/wordmark-black.png');
-    --lpx-logo-icon: url('images/brand/logo-icon.png');
+    --lpx-logo: url('/images/brand/wordmark-black.png');
+    --lpx-logo-icon: url('/images/brand/logo-icon.png');
     background-position: center;
 }
 
@@ -73,4 +73,37 @@ body,
 
 a {
     color: var(--fs-green);
+}
+
+/* ===== Dashboard ===== */
+.fs-stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--fs-green);
+}
+
+.fs-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.fs-pill-green { background: #dcfce7; color: #14532d; }
+.fs-pill-amber { background: #fef3c7; color: #78350f; }
+.fs-pill-red { background: #fee2e2; color: #7f1d1d; }
+
+.fs-filters .btn.active,
+.fs-filters .btn:hover {
+    background-color: var(--fs-green);
+    border-color: var(--fs-green);
+    color: #fff;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--fs-green) !important;
+    border-color: var(--fs-green);
+    color: #fff;
 }

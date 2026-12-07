@@ -1,6 +1,7 @@
-﻿namespace FeSekty;
+namespace FeSekty;
 
 public static class FeSektyDomainErrorCodes
 {
-    /* You can add your business exception error codes here, as constants */
+    public const string ApplicationAlreadyReviewed = "FeSekty:ApplicationAlreadyReviewed";
+    public const string DriverAlreadyExists = "FeSekty:DriverAlreadyExists";
 }

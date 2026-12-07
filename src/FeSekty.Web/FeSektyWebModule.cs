@@ -1,5 +1,7 @@
 ﻿using System.IO;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Volo.Abp.AspNetCore.Mvc.AntiForgery;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -135,6 +137,16 @@ public class FeSektyWebModule : AbpModule
             });
         }
 
+        if (!configuration.GetValue<bool>("AuthServer:RequireHttpsMetadata"))
+        {
+            // Over plain HTTP the browser drops a "SameSite=None" cookie without "Secure",
+            // which leaves AJAX requests without the XSRF-TOKEN value.
+            Configure<AbpAntiForgeryOptions>(options =>
+            {
+                options.TokenCookie.SameSite = SameSiteMode.Lax;
+            });
+        }
+
         if (hostingEnvironment.IsDevelopment())
         {
             context.Services.AddRazorPages()
@@ -191,6 +203,7 @@ public class FeSektyWebModule : AbpModule
                 bundle =>
                 {
                     bundle.AddFiles("/global-scripts.js");
+                    bundle.AddFiles("/dashboard-common.js");
                     if (hostingEnvironment.IsDevelopment())
                     {
                         bundle.AddFiles("/dev-login-helper.js");

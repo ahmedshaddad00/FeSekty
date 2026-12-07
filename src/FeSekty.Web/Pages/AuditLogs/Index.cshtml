@@ -1,0 +1,25 @@
+@page
+@model FeSekty.Web.Pages.AuditLogs.IndexModel
+@using FeSekty.Web.Menus
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:AuditLog"].Value;
+    PageLayout.Content.MenuItemName = FeSektyMenus.AuditLogs;
+}
+
+@section scripts {
+    <abp-script src="/Pages/AuditLogs/index.js" />
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+            <input type="search" class="form-control w-auto fs-search" placeholder="@L["UserName"].Value" aria-label="@L["UserName"].Value" />
+        </div>
+        <table id="AuditLogsTable" class="table table-hover align-middle w-100"></table>
+    </div>
+</div>

@@ -1,0 +1,21 @@
+@page
+@model FeSekty.Web.Pages.Modals.ReasonModel
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    Layout = null;
+}
+
+<form method="post" asp-page="/Modals/Reason">
+    <abp-modal>
+        <abp-modal-header title="@L["Reason"].Value"></abp-modal-header>
+        <abp-modal-body>
+            <input type="hidden" asp-for="Kind" />
+            <input type="hidden" asp-for="Id" />
+            <abp-input asp-for="Input.Reason" />
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</form>

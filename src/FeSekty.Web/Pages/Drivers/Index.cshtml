@@ -1,0 +1,30 @@
+@page
+@model FeSekty.Web.Pages.Drivers.IndexModel
+@using FeSekty.Web.Menus
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:Drivers"].Value;
+    PageLayout.Content.MenuItemName = FeSektyMenus.Drivers;
+}
+
+@section scripts {
+    <abp-script src="/Pages/Drivers/index.js" />
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+            <div class="btn-group fs-filters" role="group">
+                <button type="button" class="btn btn-outline-success active" data-status="">@L["All"]</button>
+                <button type="button" class="btn btn-outline-success" data-status="0">@L["Enum:AccountStatus.0"]</button>
+                <button type="button" class="btn btn-outline-success" data-status="1">@L["Enum:AccountStatus.1"]</button>
+            </div>
+            <input type="search" class="form-control w-auto fs-search" placeholder="@L["Search"].Value" aria-label="@L["Search"].Value" />
+        </div>
+        <table id="DriversTable" class="table table-hover align-middle w-100"></table>
+    </div>
+</div>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using FeSekty.Dashboard;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
@@ -23,6 +24,10 @@ public class FeSektyDbContext :
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
 
+    public DbSet<RiderProfile> RiderProfiles { get; set; }
+    public DbSet<DriverProfile> DriverProfiles { get; set; }
+    public DbSet<DriverApplication> DriverApplications { get; set; }
+    public DbSet<RideRoute> RideRoutes { get; set; }
 
     #region Entities from the modules
 
@@ -72,11 +77,55 @@ public class FeSektyDbContext :
 
         /* Configure your own tables/entities inside here */
 
-        //builder.Entity<YourEntity>(b =>
-        //{
-        //    b.ToTable(FeSektyConsts.DbTablePrefix + "YourEntities", FeSektyConsts.DbSchema);
-        //    b.ConfigureByConvention(); //auto configure for the base class props
-        //    //...
-        //});
+        builder.Entity<RiderProfile>(b =>
+        {
+            b.ToTable(FeSektyConsts.DbTablePrefix + "RiderProfiles", FeSektyConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.University).HasMaxLength(DashboardConsts.MaxNameLength);
+            b.Property(x => x.StudentId).HasMaxLength(DashboardConsts.MaxCodeLength);
+            b.Property(x => x.Phone).HasMaxLength(DashboardConsts.MaxPhoneLength);
+            b.Property(x => x.Location).HasMaxLength(DashboardConsts.MaxNameLength);
+            b.Property(x => x.BanReason).HasMaxLength(DashboardConsts.MaxReasonLength);
+            b.HasIndex(x => x.UserId);
+            b.HasIndex(x => x.Status);
+        });
+
+        builder.Entity<DriverProfile>(b =>
+        {
+            b.ToTable(FeSektyConsts.DbTablePrefix + "DriverProfiles", FeSektyConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.University).HasMaxLength(DashboardConsts.MaxNameLength);
+            b.Property(x => x.Phone).HasMaxLength(DashboardConsts.MaxPhoneLength);
+            b.Property(x => x.LicenseNumber).IsRequired().HasMaxLength(DashboardConsts.MaxCodeLength);
+            b.Property(x => x.VehicleModel).IsRequired().HasMaxLength(DashboardConsts.MaxNameLength);
+            b.Property(x => x.PlateNumber).IsRequired().HasMaxLength(DashboardConsts.MaxCodeLength);
+            b.Property(x => x.BanReason).HasMaxLength(DashboardConsts.MaxReasonLength);
+            b.HasIndex(x => x.UserId);
+            b.HasIndex(x => x.Status);
+        });
+
+        builder.Entity<DriverApplication>(b =>
+        {
+            b.ToTable(FeSektyConsts.DbTablePrefix + "DriverApplications", FeSektyConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.FullName).IsRequired().HasMaxLength(DashboardConsts.MaxNameLength);
+            b.Property(x => x.UniversityEmail).IsRequired().HasMaxLength(DashboardConsts.MaxEmailLength);
+            b.Property(x => x.University).IsRequired().HasMaxLength(DashboardConsts.MaxNameLength);
+            b.Property(x => x.Phone).HasMaxLength(DashboardConsts.MaxPhoneLength);
+            b.Property(x => x.LicenseNumber).IsRequired().HasMaxLength(DashboardConsts.MaxCodeLength);
+            b.Property(x => x.VehicleModel).IsRequired().HasMaxLength(DashboardConsts.MaxNameLength);
+            b.Property(x => x.PlateNumber).IsRequired().HasMaxLength(DashboardConsts.MaxCodeLength);
+            b.Property(x => x.RejectReason).HasMaxLength(DashboardConsts.MaxReasonLength);
+            b.HasIndex(x => x.UserId);
+            b.HasIndex(x => x.Status);
+        });
+
+        builder.Entity<RideRoute>(b =>
+        {
+            b.ToTable(FeSektyConsts.DbTablePrefix + "RideRoutes", FeSektyConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(DashboardConsts.MaxNameLength);
+            b.HasIndex(x => x.Status);
+        });
     }
 }

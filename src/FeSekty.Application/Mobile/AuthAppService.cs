@@ -1,10 +1,14 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
+using FeSekty.Dashboard;
 using Microsoft.AspNetCore.Identity;
 using Volo.Abp;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Account;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Identity;
+using IdentityRole = Volo.Abp.Identity.IdentityRole;
 
 namespace FeSekty.Mobile;
 
@@ -16,15 +20,18 @@ public class AuthAppService : FeSektyAppService, IAuthAppService
     private readonly IAccountAppService _accountAppService;
     private readonly IdentityUserManager _userManager;
     private readonly IdentityRoleManager _roleManager;
+    private readonly IRepository<RiderProfile, Guid> _riders;
 
     public AuthAppService(
         IAccountAppService accountAppService,
         IdentityUserManager userManager,
-        IdentityRoleManager roleManager)
+        IdentityRoleManager roleManager,
+        IRepository<RiderProfile, Guid> riders)
     {
         _accountAppService = accountAppService;
         _userManager = userManager;
         _roleManager = roleManager;
+        _riders = riders;
     }
 
     public async Task<MobileUserDto> RegisterAsync(MobileRegisterInput input)
@@ -57,6 +64,9 @@ public class AuthAppService : FeSektyAppService, IAuthAppService
         }
 
         Check(await _userManager.AddToRoleAsync(user, EndUserRoleName));
+
+        // Makes the new user visible on the dashboard "Riders" screen.
+        await _riders.InsertAsync(new RiderProfile(GuidGenerator.Create(), user.Id));
 
         return new MobileUserDto
         {

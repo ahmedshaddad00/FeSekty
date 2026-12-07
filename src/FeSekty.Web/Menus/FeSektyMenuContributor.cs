@@ -29,6 +29,18 @@ public class FeSektyMenuContributor : IMenuContributor
                 order: 1
             )
         );
+        //Operations
+        context.Menu.AddItem(
+            new ApplicationMenuItem(FeSektyMenus.Operations, l["Menu:Operations"], icon: "fa fa-car", order: 2)
+                .AddItem(new ApplicationMenuItem(FeSektyMenus.DriverApplications, l["Menu:DriverApplications"], "~/DriverApplications")
+                    .RequirePermissions(FeSektyPermissions.DriverApplications.Default))
+                .AddItem(new ApplicationMenuItem(FeSektyMenus.Riders, l["Menu:Riders"], "~/Riders")
+                    .RequirePermissions(FeSektyPermissions.Riders.Default))
+                .AddItem(new ApplicationMenuItem(FeSektyMenus.Drivers, l["Menu:Drivers"], "~/Drivers")
+                    .RequirePermissions(FeSektyPermissions.Drivers.Default))
+                .AddItem(new ApplicationMenuItem(FeSektyMenus.Routes, l["Menu:Routes"], "~/Routes")
+                    .RequirePermissions(FeSektyPermissions.Routes.Default))
+        );
         //Administration
         var administration = context.Menu.GetAdministration();
         administration.Order = 6;
@@ -38,6 +50,10 @@ public class FeSektyMenuContributor : IMenuContributor
         administration.SetSubItemOrder(SettingManagementMenuNames.GroupName, 3);
         //Administration->Settings
         administration.SetSubItemOrder(SettingManagementMenuNames.GroupName, 8);
+
+        administration.AddItem(
+            new ApplicationMenuItem(FeSektyMenus.AuditLogs, l["Menu:AuditLog"], "~/AuditLogs", icon: "fa fa-list", order: 7)
+                .RequirePermissions(FeSektyPermissions.AuditLogs));
 
         return Task.CompletedTask;
     }
