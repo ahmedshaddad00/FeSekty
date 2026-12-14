@@ -1,0 +1,22 @@
+@page
+@model FeSekty.Web.Pages.Settings.Universities.CreateUniversityModalModel
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    Layout = null;
+}
+
+<form method="post" asp-page="/Settings/Universities/CreateUniversityModal">
+    <abp-modal>
+        <abp-modal-header title="@L["NewUniversity"].Value"></abp-modal-header>
+        <abp-modal-body>
+            <abp-input asp-for="University.Name" />
+            <abp-input asp-for="University.Code" />
+            <abp-input asp-for="University.EmailDomain" />
+            <abp-input asp-for="University.IsActive" />
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</form>

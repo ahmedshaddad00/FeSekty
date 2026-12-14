@@ -1,0 +1,73 @@
+@page
+@model FeSekty.Web.Pages.Settings.IndexModel
+@using FeSekty.Web.Menus
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@using FeSekty.Permissions
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:Settings"].Value;
+    PageLayout.Content.MenuItemName = FeSektyMenus.Settings;
+}
+
+@section styles {
+    <abp-style src="/css/settings.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Settings/index.js" />
+}
+
+<div class="fs-head">
+    <div>
+        <h1>@L["Menu:Settings"]</h1>
+        <div class="fs-sub">@L["SettingsSub"]</div>
+    </div>
+    <button type="button" id="SaveSettingsButton" class="fs-btn">@L["SaveChanges"]</button>
+</div>
+
+<div class="fs-settings">
+    <div class="fs-card fs-set-card">
+        <h2>@L["Preferences"]</h2>
+        <div class="fs-set-row">
+            <div><b>@L["EmailNotifications"]</b><div class="fs-small">@L["EmailNotificationsHint"]</div></div>
+            <label class="fs-switch"><input type="checkbox" data-pref="emailNotifications" /><span></span></label>
+        </div>
+        <div class="fs-set-row">
+            <div><b>@L["NewDriverAlerts"]</b><div class="fs-small">@L["NewDriverAlertsHint"]</div></div>
+            <label class="fs-switch"><input type="checkbox" data-pref="newDriverAlerts" /><span></span></label>
+        </div>
+        <div class="fs-set-row">
+            <div><b>@L["ComplaintAlerts"]</b><div class="fs-small">@L["ComplaintAlertsHint"]</div></div>
+            <label class="fs-switch"><input type="checkbox" data-pref="complaintAlerts" /><span></span></label>
+        </div>
+        <div class="fs-set-row">
+            <div><b>@L["WeeklyReport"]</b><div class="fs-small">@L["WeeklyReportHint"]</div></div>
+            <label class="fs-switch"><input type="checkbox" data-pref="weeklyReport" /><span></span></label>
+        </div>
+    </div>
+
+    <div class="fs-card fs-set-card">
+        <h2>@L["Security"]</h2>
+        <div class="fs-set-row">
+            <div><b>@L["Password"]</b><div class="fs-small" id="PasswordChanged">&nbsp;</div></div>
+            <a href="~/Account/Manage" class="fs-btn fs-btn-ghost">@L["ChangePassword"]</a>
+        </div>
+        <div class="fs-set-row">
+            <div><b>@L["TwoFactorAuthentication"]</b><div class="fs-small">@L["TwoFactorHint"]</div></div>
+            <label class="fs-switch"><input type="checkbox" id="TwoFactorSwitch" /><span></span></label>
+        </div>
+    </div>
+
+    @if (await AuthorizationService.IsGrantedAsync(FeSektyPermissions.Universities.Default))
+    {
+        <a class="fs-card fs-set-card fs-set-link" href="~/Settings/Universities">
+            <div><b>@L["Menu:Universities"]</b><div class="fs-small">@L["UniversitiesSub"]</div></div>
+            <span class="fs-set-arrow" aria-hidden="true">&rsaquo;</span>
+        </a>
+    }
+</div>

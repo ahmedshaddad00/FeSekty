@@ -1,0 +1,36 @@
+@page
+@model FeSekty.Web.Pages.AdminManagement.IndexModel
+@using FeSekty.Web.Menus
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:AdminManagement"].Value;
+    PageLayout.Content.MenuItemName = FeSektyMenus.AdminManagement;
+}
+
+@section scripts {
+    <abp-script src="/Pages/AdminManagement/index.js" />
+}
+
+<input type="search" class="fs-search" placeholder="@L["SearchAdmins"].Value" aria-label="@L["SearchAdmins"].Value" />
+
+<div class="fs-head">
+    <div>
+        <h1>@L["Menu:AdminManagement"]</h1>
+        <div class="fs-sub">@L["AdminManagementSub"]</div>
+    </div>
+</div>
+
+<div class="fs-stats" id="Stats" style="grid-template-columns: repeat(3, 1fr)"></div>
+
+<div class="fs-bar">
+    <div class="fs-filters"></div>
+    <div class="fs-bar-end"></div>
+</div>
+
+<div class="fs-card fs-table-card">
+    <table id="AdminsTable" class="w-100"></table>
+</div>

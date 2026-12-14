@@ -26,6 +26,19 @@ public class FeSektyPermissionDefinitionProvider : PermissionDefinitionProvider
         routes.AddChild(FeSektyPermissions.Routes.Edit, L("Permission:Edit"));
 
         group.AddPermission(FeSektyPermissions.AuditLogs, L("Menu:AuditLog"));
+
+        group.AddPermission(FeSektyPermissions.Rides.Default, L("Menu:Rides"))
+            .AddChild(FeSektyPermissions.Rides.Manage, L("Permission:Manage"));
+        group.AddPermission(FeSektyPermissions.Requests.Default, L("Menu:Requests"))
+            .AddChild(FeSektyPermissions.Requests.Manage, L("Permission:Manage"));
+        group.AddPermission(FeSektyPermissions.Complaints.Default, L("Menu:Complaints"))
+            .AddChild(FeSektyPermissions.Complaints.Manage, L("Permission:Manage"));
+        group.AddPermission(FeSektyPermissions.Reviews.Default, L("Menu:Reviews"))
+            .AddChild(FeSektyPermissions.Reviews.Manage, L("Permission:Manage"));
+        group.AddPermission(FeSektyPermissions.Reports, L("Menu:Reports"));
+        group.AddPermission(FeSektyPermissions.Notifications, L("Menu:Notifications"));
+        group.AddPermission(FeSektyPermissions.Universities.Default, L("Menu:Universities"))
+            .AddChild(FeSektyPermissions.Universities.Manage, L("Permission:Manage"));
     }
 
     private static LocalizableString L(string name)

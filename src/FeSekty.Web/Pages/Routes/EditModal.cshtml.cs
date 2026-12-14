@@ -16,6 +16,11 @@ public class EditModalModel : FeSektyPageModel
     [BindProperty]
     public SaveRideRouteDto Route { get; set; } = new();
 
+    [BindProperty]
+    public bool IsActive { get; set; }
+
+    public string Code { get; set; } = string.Empty;
+
     private readonly IRideRouteAppService _routes;
 
     public EditModalModel(IRideRouteAppService routes)
@@ -27,12 +32,24 @@ public class EditModalModel : FeSektyPageModel
     {
         var route = await _routes.GetAsync(Id);
         Route = new SaveRideRouteDto { Name = route.Name, DistanceKm = route.DistanceKm };
+        IsActive = route.Status == RideRouteStatus.Active;
+        Code = route.Code;
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
         ValidateModel();
-        await _routes.UpdateAsync(Id, Route);
+        var updated = await _routes.UpdateAsync(Id, Route);
+        var wasActive = updated.Status == RideRouteStatus.Active;
+        if (IsActive && !wasActive)
+        {
+            await _routes.ActivateAsync(Id);
+        }
+        else if (!IsActive && wasActive)
+        {
+            await _routes.DeactivateAsync(Id);
+        }
+
         return NoContent();
     }
 }

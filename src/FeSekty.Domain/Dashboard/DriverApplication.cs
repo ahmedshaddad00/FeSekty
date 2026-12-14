@@ -15,6 +15,8 @@ public class DriverApplication : FullAuditedAggregateRoot<Guid>
     public string VehicleModel { get; set; } = string.Empty;
     public string PlateNumber { get; set; } = string.Empty;
     public int Seats { get; set; }
+    public string? LicenseFile { get; set; }
+    public string? CarPhotoFile { get; set; }
     public DriverApplicationStatus Status { get; private set; }
     public Guid? ReviewedByUserId { get; private set; }
     public DateTime? ReviewedAt { get; private set; }

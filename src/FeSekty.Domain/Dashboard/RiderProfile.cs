@@ -7,6 +7,7 @@ namespace FeSekty.Dashboard;
 public class RiderProfile : FullAuditedAggregateRoot<Guid>
 {
     public Guid UserId { get; private set; }
+    public Guid? UniversityId { get; set; }
     public string? University { get; set; }
     public string? StudentId { get; set; }
     public string? Phone { get; set; }

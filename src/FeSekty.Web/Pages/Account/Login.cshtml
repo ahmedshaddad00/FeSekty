@@ -1,0 +1,118 @@
+@page
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.Account.Settings
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@using Volo.Abp.Settings
+@model Volo.Abp.Account.Web.Pages.Account.LoginModel
+@inject IHtmlLocalizer<FeSektyResource> L
+@inject IPageLayout PageLayout
+@inject ISettingProvider SettingProvider
+@inject Volo.Abp.AspNetCore.Mvc.UI.Alerts.IAlertManager AlertManager
+@{
+    Layout = "_FsAccountLayout";
+    PageLayout.Content.Title = L["SignIn"].Value;
+    var selfRegistration = Model.EnableLocalLogin && await SettingProvider.IsTrueAsync(AccountSettingNames.IsSelfRegistrationEnabled);
+}
+
+@section styles {
+    <abp-style src="/css/login.css" />
+}
+
+@section scripts {
+    <script>
+        document.querySelectorAll('[data-fs-eye]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var input = document.getElementById(btn.getAttribute('data-fs-eye'));
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+            });
+        });
+    </script>
+}
+
+<div class="fs-login">
+    <partial name="_FsAuthCars" />
+
+    <main class="fs-login-main">
+        <img class="fs-login-logo" src="~/images/brand/logo-black.png" alt="FE SEKTY" />
+
+        <div class="fs-login-card">
+            <h1 class="fs-login-title">@L["SignIn"]</h1>
+
+            @if (Model.EnableLocalLogin)
+            {
+                <form method="post" class="fs-login-form">
+                    @foreach (var alert in AlertManager.Alerts)
+                    {
+                        var tone = alert.Type == Volo.Abp.AspNetCore.Mvc.UI.Alerts.AlertType.Danger ? "danger"
+                            : alert.Type == Volo.Abp.AspNetCore.Mvc.UI.Alerts.AlertType.Warning ? "warning"
+                            : alert.Type == Volo.Abp.AspNetCore.Mvc.UI.Alerts.AlertType.Success ? "success" : "info";
+                        <div class="alert alert-@tone fs-login-alert" role="alert">
+                            @if (!string.IsNullOrEmpty(alert.Title)) { <strong>@alert.Title</strong> }
+                            @alert.Text
+                        </div>
+                    }
+                    <div asp-validation-summary="ModelOnly" class="text-danger fs-login-errors"></div>
+
+                    <div class="fs-field">
+                        <label asp-for="LoginInput.UserNameOrEmailAddress">@L["EmailOrUserName"]</label>
+                        <input asp-for="LoginInput.UserNameOrEmailAddress" class="fs-input" autocomplete="username" placeholder="@L["EmailOrUserNamePlaceholder"].Value" />
+                        <span asp-validation-for="LoginInput.UserNameOrEmailAddress" class="text-danger"></span>
+                    </div>
+
+                    <div class="fs-field">
+                        <label asp-for="LoginInput.Password">@L["Password"]</label>
+                        <div class="fs-pass">
+                            <input asp-for="LoginInput.Password" class="fs-input" autocomplete="current-password" placeholder="@L["PasswordPlaceholder"].Value" />
+                            <button type="button" class="fs-eye" data-fs-eye="LoginInput_Password" aria-label="@L["ShowPassword"].Value" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="LoginInput.Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="fs-login-row">
+                        <label class="fs-remember">
+                            <input asp-for="LoginInput.RememberMe" type="checkbox" />
+                            <span>@L["RememberMe"]</span>
+                        </label>
+                        <a class="fs-forgot" href="~/Account/ForgotPassword?returnUrl=@Uri.EscapeDataString(Model.ReturnUrl ?? string.Empty)&returnUrlHash=@Uri.EscapeDataString(Model.ReturnUrlHash ?? string.Empty)">@L["ForgotPasswordQ"]</a>
+                    </div>
+
+                    <button type="submit" class="fs-login-btn" name="Action" value="Login">@L["SignIn"]</button>
+
+                    @if (Model.ShowCancelButton)
+                    {
+                        <button type="submit" class="fs-login-cancel" name="Action" value="Cancel" formnovalidate="formnovalidate">@L["Cancel"]</button>
+                    }
+                </form>
+            }
+
+            @if (Model.VisibleExternalProviders.Any())
+            {
+                <div class="fs-login-external">
+                    <form asp-page="./Login" asp-page-handler="ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" asp-route-returnUrlHash="@Model.ReturnUrlHash" method="post">
+                        @foreach (var provider in Model.VisibleExternalProviders)
+                        {
+                            <button type="submit" class="fs-login-provider" name="provider" value="@provider.AuthenticationScheme" title="@provider.DisplayName">@provider.DisplayName</button>
+                        }
+                    </form>
+                </div>
+            }
+
+            @if (!Model.EnableLocalLogin && !Model.VisibleExternalProviders.Any())
+            {
+                <div class="alert alert-warning mb-0">@L["NoLoginMethods"]</div>
+            }
+
+            @if (selfRegistration)
+            {
+                <div class="fs-login-register">
+                    @L["NoAccountYet"]
+                    <a href="~/Account/Register?returnUrl=@Uri.EscapeDataString(Model.ReturnUrl ?? string.Empty)&returnUrlHash=@Uri.EscapeDataString(Model.ReturnUrlHash ?? string.Empty)">@L["CreateAccount"]</a>
+                </div>
+            }
+        </div>
+    </main>
+</div>

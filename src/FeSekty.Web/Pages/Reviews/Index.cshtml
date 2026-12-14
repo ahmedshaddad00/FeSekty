@@ -1,0 +1,61 @@
+@page
+@model FeSekty.Web.Pages.Reviews.IndexModel
+@using FeSekty.Web.Menus
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:Reviews"].Value;
+    PageLayout.Content.MenuItemName = FeSektyMenus.Reviews;
+}
+
+@section styles {
+    <abp-style src="/css/reviews.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Reviews/index.js" />
+}
+
+<input type="search" class="fs-search" placeholder="@L["SearchReviews"].Value" aria-label="@L["SearchReviews"].Value" />
+
+<div class="fs-head">
+    <div>
+        <h1>@L["Menu:Reviews"]</h1>
+        <div class="fs-sub">@L["ReviewsSub"]</div>
+    </div>
+</div>
+
+<div class="fs-stats" id="Stats"></div>
+
+<div class="fs-rv-summary" id="ReviewStats">
+    <div class="fs-card fs-rv-avg">
+        <div class="fs-stat-label">@L["AverageRating"]</div>
+        <div class="fs-rv-avg-value" id="AvgValue">-</div>
+        <div class="fs-rv-stars" id="AvgStars"></div>
+        <div class="fs-rv-from" id="AvgSub"></div>
+    </div>
+    <div class="fs-card fs-rv-dist">
+        <div class="fs-rv-dist-title">@L["RatingDistribution"]</div>
+        <div id="Distribution"></div>
+    </div>
+</div>
+
+<div class="fs-bar">
+    <div class="fs-filters">
+        <button type="button" class="fs-pill on" data-status="">@L["All"]</button>
+        <button type="button" class="fs-pill" data-status="driver">@L["Driver"]</button>
+        <button type="button" class="fs-pill" data-status="rider">@L["Rider"]</button>
+        <button type="button" class="fs-pill" data-status="5">5 &#9733;</button>
+        <button type="button" class="fs-pill" data-status="4">4 &#9733;</button>
+        <button type="button" class="fs-pill" data-status="3">3 &#9733;</button>
+        <button type="button" class="fs-pill" data-status="low">@L["TwoStarsAndBelow"]</button>
+    </div>
+    <div class="fs-bar-end"></div>
+</div>
+
+<div class="fs-card fs-table-card fs-rv-list">
+    <table id="ReviewsTable" class="w-100"></table>
+</div>

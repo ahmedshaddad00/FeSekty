@@ -10,11 +10,16 @@
 
 <form method="post" asp-page="/Routes/EditModal">
     <abp-modal>
-        <abp-modal-header title="@L["Edit"].Value"></abp-modal-header>
+        <abp-modal-header title="@(L["EditRoute"].Value + (string.IsNullOrEmpty(Model.Code) ? "" : " · #" + Model.Code))"></abp-modal-header>
         <abp-modal-body>
             <input type="hidden" asp-for="Id" />
             <abp-input asp-for="Route.Name" />
             <abp-input asp-for="Route.DistanceKm" />
+            <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" role="switch" asp-for="IsActive" />
+                <label class="form-check-label" asp-for="IsActive">@L["RouteActive"]</label>
+                <div class="form-text">@L["RouteActiveHint"]</div>
+            </div>
         </abp-modal-body>
         <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>
     </abp-modal>

@@ -1,0 +1,47 @@
+@page
+@model FeSekty.Web.Pages.Notifications.IndexModel
+@using FeSekty.Web.Menus
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:Notifications"].Value;
+    PageLayout.Content.MenuItemName = FeSektyMenus.Notifications;
+}
+
+@section styles {
+    <abp-style src="/css/notifications.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Notifications/index.js" />
+}
+
+<input type="search" class="fs-search" placeholder="@L["SearchNotifications"].Value" aria-label="@L["SearchNotifications"].Value" />
+
+<div class="fs-head">
+    <div>
+        <h1>@L["Menu:Notifications"]</h1>
+        <div class="fs-sub">@L["NotificationsSub"]</div>
+    </div>
+    <button type="button" id="MarkAllReadButton" class="fs-btn">@L["MarkAllAsRead"]</button>
+</div>
+
+<div class="fs-bar">
+    <div class="fs-filters">
+        <button type="button" class="fs-pill on" data-status="">@L["All"] <span data-count="all"></span></button>
+        <button type="button" class="fs-pill" data-status="unread">@L["Unread"] <span data-count="unread"></span></button>
+        <button type="button" class="fs-pill" data-status="drivers">@L["Menu:Drivers"]</button>
+        <button type="button" class="fs-pill" data-status="rides">@L["Menu:Rides"]</button>
+        <button type="button" class="fs-pill" data-status="complaints">@L["Menu:Complaints"]</button>
+        <button type="button" class="fs-pill" data-status="reviews">@L["Reviews"]</button>
+    </div>
+    <div class="fs-bar-end"></div>
+</div>
+
+<div class="fs-card fs-notif-card">
+    <div id="NotificationList"></div>
+    <div class="fs-pager" id="NotifPager"></div>
+</div>

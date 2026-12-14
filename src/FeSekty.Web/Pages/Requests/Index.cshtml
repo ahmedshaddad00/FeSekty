@@ -1,0 +1,43 @@
+@page
+@model FeSekty.Web.Pages.Requests.IndexModel
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:Requests"].Value;
+}
+
+@section styles {
+    <abp-style src="/css/requests-rides.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Requests/index.js" />
+}
+
+<input type="search" class="fs-search" placeholder="@L["SearchRequestsPlaceholder"].Value" aria-label="@L["SearchRequestsPlaceholder"].Value" />
+
+<div class="fs-head">
+    <div>
+        <h1>@L["Menu:Requests"]</h1>
+        <div class="fs-sub">@L["RequestsSubtitle"]</div>
+    </div>
+</div>
+
+<div class="fs-stats" id="Stats"></div>
+
+<div class="fs-bar">
+    <div class="fs-filters">
+        <button type="button" class="fs-pill on" data-status="">@L["All"]</button>
+        <button type="button" class="fs-pill" data-status="0">@L["Enum:RideJoinRequestStatus.0"]</button>
+        <button type="button" class="fs-pill" data-status="1">@L["Enum:RideJoinRequestStatus.1"]</button>
+        <button type="button" class="fs-pill" data-status="2">@L["Enum:RideJoinRequestStatus.2"]</button>
+    </div>
+    <div class="fs-bar-end"></div>
+</div>
+
+<div class="fs-card fs-table-card">
+    <table id="RequestsTable" class="w-100"></table>
+</div>

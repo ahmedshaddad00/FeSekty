@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Volo.Abp.AspNetCore.Mvc.AntiForgery;
@@ -56,6 +56,8 @@ namespace FeSekty.Web;
 
 [DependsOn(
     typeof(FeSektyHttpApiModule),
+    typeof(FeSekty.Mobile.FeSektyMobileHttpApiModule),
+    typeof(FeSekty.Mobile.FeSektyMobileApplicationModule),
     typeof(FeSektyApplicationModule),
     typeof(FeSektyEntityFrameworkCoreModule),
     typeof(AbpAutofacModule),
@@ -266,17 +268,8 @@ public class FeSektyWebModule : AbpModule
         Configure<AbpAspNetCoreMvcOptions>(options =>
         {
             // Web/admin services: /api/app/...
-            options.ConventionalControllers.Create(typeof(FeSektyApplicationModule).Assembly, opts =>
-            {
-                opts.TypePredicate = t => t.Namespace != "FeSekty.Mobile";
-            });
-
-            // Mobile (Flutter) services: /api/mobile/v1/...
-            options.ConventionalControllers.Create(typeof(FeSektyApplicationModule).Assembly, opts =>
-            {
-                opts.RootPath = "mobile/v1";
-                opts.TypePredicate = t => t.Namespace == "FeSekty.Mobile";
-            });
+            // Mobile (Flutter) endpoints are explicit controllers in FeSekty.Mobile.HttpApi under /api/mobile/v1/...
+            options.ConventionalControllers.Create(typeof(FeSektyApplicationModule).Assembly);
         });
     }
 

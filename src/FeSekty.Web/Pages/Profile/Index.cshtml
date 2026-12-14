@@ -1,0 +1,51 @@
+@page
+@model FeSekty.Web.Pages.Profile.IndexModel
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["EditProfile"].Value;
+}
+
+@section styles {
+    <abp-style src="/css/settings.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Profile/index.js" />
+}
+
+<div class="fs-head">
+    <div>
+        <h1>@L["EditProfile"]</h1>
+        <div class="fs-sub">@L["EditProfileSub"]</div>
+    </div>
+</div>
+
+<div class="fs-profile">
+    <div class="fs-card fs-set-card fs-photo-card">
+        <h2>@L["ProfilePhoto"]</h2>
+        <div class="fs-photo" id="ProfilePhoto"><span id="ProfileInitials"></span></div>
+        <input type="file" id="PhotoInput" accept="image/jpeg,image/png" hidden />
+        <button type="button" class="fs-btn fs-btn-ghost" id="UploadPhotoButton">@L["UploadPhoto"]</button>
+        <div class="fs-small">@L["PhotoHint"]</div>
+    </div>
+
+    <div class="fs-card fs-set-card">
+        <h2>@L["PersonalInformation"]</h2>
+        <div class="mb-3">
+            <label class="form-label" for="ProfileUserName">@L["UserName"]</label>
+            <input type="text" class="form-control" id="ProfileUserName" readonly />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="ProfileEmail">@L["Email"]</label>
+            <input type="email" class="form-control" id="ProfileEmail" readonly />
+        </div>
+        <div class="fs-set-actions">
+            <a href="~/" class="fs-btn fs-btn-ghost">@L["Cancel"]</a>
+            <button type="button" class="fs-btn" id="SaveProfileButton" disabled>@L["Save"]</button>
+        </div>
+    </div>
+</div>

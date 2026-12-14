@@ -8,11 +8,14 @@ namespace FeSekty.Dashboard;
 public interface IDashboardAppService : IApplicationService
 {
     Task<DashboardSummaryDto> GetSummaryAsync();
+    Task<RidesChartDto> GetRidesChartAsync(string? period);
+    Task<DashboardHomeDto> GetHomeAsync();
 }
 
 public interface IRiderAppService : IApplicationService
 {
-    Task<PagedResultDto<RiderDto>> GetListAsync(AccountListInput input);
+    Task<PagedResultDto<RiderDto>> GetListAsync(RiderListInput input);
+    Task<RiderStatsDto> GetStatsAsync();
     Task<RiderDto> GetAsync(Guid id);
     Task BanAsync(Guid id, ReasonInput input);
     Task ActivateAsync(Guid id);
@@ -20,7 +23,8 @@ public interface IRiderAppService : IApplicationService
 
 public interface IDriverAppService : IApplicationService
 {
-    Task<PagedResultDto<DriverDto>> GetListAsync(AccountListInput input);
+    Task<PagedResultDto<DriverDto>> GetListAsync(DriverListInput input);
+    Task<DriverStatsDto> GetStatsAsync();
     Task<DriverDto> GetAsync(Guid id);
     Task BanAsync(Guid id, ReasonInput input);
     Task ActivateAsync(Guid id);
@@ -43,6 +47,7 @@ public interface IRideRouteAppService : IApplicationService
     Task<RideRouteDto> UpdateAsync(Guid id, SaveRideRouteDto input);
     Task ActivateAsync(Guid id);
     Task DeactivateAsync(Guid id);
+    Task<RideRouteStatsDto> GetStatsAsync();
 }
 
 public interface IAuditLogAppService : IApplicationService

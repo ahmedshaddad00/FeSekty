@@ -13,6 +13,8 @@ public class DriverProfile : FullAuditedAggregateRoot<Guid>
     public string VehicleModel { get; set; } = string.Empty;
     public string PlateNumber { get; set; } = string.Empty;
     public int Seats { get; set; }
+    public string? LicenseFile { get; set; }
+    public string? CarPhotoFile { get; set; }
     public bool DocumentsComplete { get; set; }
     public double? Rating { get; set; }
     public DriverAvailability Availability { get; set; }

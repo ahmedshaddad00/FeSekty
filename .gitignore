@@ -282,3 +282,5 @@ src/FeSekty.Blazor.Server.Tiered/Logs/*
 # IdentityServer temp files
 tempkey.rsa
 tempkey.jwk
+# Mobile uploads (driver documents)
+**/App_Data/mobile-uploads/

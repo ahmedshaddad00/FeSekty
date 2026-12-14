@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FeSekty.Permissions;
+using FeSekty.Rides;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Domain.Entities;
@@ -15,20 +16,52 @@ public class DriverAppService : FeSektyAppService, IDriverAppService
 {
     private readonly IRepository<DriverProfile, Guid> _drivers;
     private readonly IRepository<IdentityUser, Guid> _users;
+    private readonly IRepository<Ride, Guid> _rides;
+    private readonly IRepository<DriverApplication, Guid> _applications;
 
-    public DriverAppService(IRepository<DriverProfile, Guid> drivers, IRepository<IdentityUser, Guid> users)
+    public DriverAppService(
+        IRepository<DriverProfile, Guid> drivers,
+        IRepository<IdentityUser, Guid> users,
+        IRepository<Ride, Guid> rides,
+        IRepository<DriverApplication, Guid> applications)
     {
         _drivers = drivers;
         _users = users;
+        _rides = rides;
+        _applications = applications;
     }
 
-    public async Task<PagedResultDto<DriverDto>> GetListAsync(AccountListInput input)
+    public async Task<DriverStatsDto> GetStatsAsync()
+    {
+        var now = Clock.Now;
+        var monthStart = new DateTime(now.Year, now.Month, 1);
+
+        var total = await _drivers.CountAsync();
+        var newThisMonth = await _drivers.CountAsync(x => x.CreationTime >= monthStart);
+        var before = total - newThisMonth;
+
+        return new DriverStatsDto
+        {
+            Total = total,
+            TotalGrowthPercent = before > 0 ? (int)Math.Round(newThisMonth * 100.0 / before) : (newThisMonth > 0 ? 100 : 0),
+            OnlineNow = await _drivers.CountAsync(x => x.Availability == DriverAvailability.Online && x.Status == AccountStatus.Active),
+            PendingApplications = await _applications.CountAsync(x => x.Status == DriverApplicationStatus.Pending),
+            GrantedApplications = await _applications.CountAsync(x => x.Status == DriverApplicationStatus.Approved)
+        };
+    }
+
+    public async Task<PagedResultDto<DriverDto>> GetListAsync(DriverListInput input)
     {
         var query = await CreateQueryAsync();
 
         if (input.Status.HasValue)
         {
             query = query.Where(x => x.Status == input.Status);
+        }
+
+        if (input.Availability.HasValue)
+        {
+            query = query.Where(x => x.Availability == input.Availability);
         }
 
         if (!string.IsNullOrWhiteSpace(input.Filter))
@@ -39,8 +72,7 @@ public class DriverAppService : FeSektyAppService, IDriverAppService
         }
 
         var total = await AsyncExecuter.CountAsync(query);
-        var items = await AsyncExecuter.ToListAsync(query
-            .OrderByDescending(x => x.CreationTime)
+        var items = await AsyncExecuter.ToListAsync(ApplySorting(query, input.Sorting)
             .Skip(input.SkipCount)
             .Take(input.MaxResultCount));
 
@@ -70,10 +102,22 @@ public class DriverAppService : FeSektyAppService, IDriverAppService
         await _drivers.UpdateAsync(driver);
     }
 
+    private static IQueryable<DriverDto> ApplySorting(IQueryable<DriverDto> query, string? sorting)
+    {
+        return (sorting ?? string.Empty).Trim().ToLowerInvariant() switch
+        {
+            "rating desc" => query.OrderByDescending(x => x.Rating ?? -1).ThenByDescending(x => x.Rides),
+            "rides desc" => query.OrderByDescending(x => x.Rides).ThenByDescending(x => x.Rating ?? -1),
+            "creationtime asc" => query.OrderBy(x => x.CreationTime),
+            _ => query.OrderByDescending(x => x.CreationTime)
+        };
+    }
+
     private async Task<IQueryable<DriverDto>> CreateQueryAsync()
     {
         var drivers = await _drivers.GetQueryableAsync();
         var users = await _users.GetQueryableAsync();
+        var rides = await _rides.GetQueryableAsync();
 
         return from d in drivers
             join u in users on d.UserId equals u.Id
@@ -93,7 +137,10 @@ public class DriverAppService : FeSektyAppService, IDriverAppService
                 Availability = d.Availability,
                 Status = d.Status,
                 BanReason = d.BanReason,
-                CreationTime = d.CreationTime
+                CreationTime = d.CreationTime,
+                Rides = rides.Count(r => r.DriverUserId == d.UserId && r.Status == RideStatus.Completed),
+                HasLicenseFile = d.LicenseFile != null && d.LicenseFile != "",
+                HasCarPhoto = d.CarPhotoFile != null && d.CarPhotoFile != ""
             };
     }
 }

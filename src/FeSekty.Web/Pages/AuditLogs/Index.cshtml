@@ -15,11 +15,26 @@
     <abp-script src="/Pages/AuditLogs/index.js" />
 }
 
-<div class="card border-0 shadow-sm">
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
-            <input type="search" class="form-control w-auto fs-search" placeholder="@L["UserName"].Value" aria-label="@L["UserName"].Value" />
-        </div>
-        <table id="AuditLogsTable" class="table table-hover align-middle w-100"></table>
+<input type="search" class="fs-search" placeholder="@L["SearchAuditLog"].Value" aria-label="@L["SearchAuditLog"].Value" />
+
+<div class="fs-head">
+    <div>
+        <h1>@L["Menu:AuditLog"]</h1>
+        <div class="fs-sub">@L["AuditLogSub"]</div>
     </div>
+</div>
+
+<div class="fs-bar">
+    <div class="fs-filters">
+        <button type="button" class="fs-pill on" data-status="">@L["All"]</button>
+        <button type="button" class="fs-pill" data-status="logins">@L["AuditLogins"]</button>
+        <button type="button" class="fs-pill" data-status="approvals">@L["AuditApprovals"]</button>
+        <button type="button" class="fs-pill" data-status="changes">@L["AuditChanges"]</button>
+        <button type="button" class="fs-pill" data-status="deletions">@L["AuditDeletions"]</button>
+    </div>
+    <div class="fs-bar-end"></div>
+</div>
+
+<div class="fs-card fs-table-card">
+    <table id="AuditLogsTable" class="w-100"></table>
 </div>

@@ -1,0 +1,55 @@
+@page
+@model FeSekty.Web.Pages.Reports.IndexModel
+@using FeSekty.Web.Menus
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:Reports"].Value;
+    PageLayout.Content.MenuItemName = FeSektyMenus.Reports;
+}
+
+@section styles {
+    <abp-style src="/css/dashboard.css" />
+}
+
+@section scripts {
+    <abp-script src="/js/fs-charts.js" />
+    <abp-script src="/Pages/Reports/index.js" />
+}
+
+<div class="fs-head">
+    <div>
+        <h1>@L["Menu:Reports"]</h1>
+        <div class="fs-sub">@L["ReportsInsightsSub"]</div>
+    </div>
+    <div class="fs-noprint">
+        <button type="button" id="ExportPdf" class="fs-btn text-nowrap">
+            <i class="bi bi-file-earmark-pdf me-1"></i>@L["ExportPdf"]
+        </button>
+    </div>
+</div>
+
+<div class="fs-stats fs-stats-3" id="Stats"></div>
+
+<div class="fs-card fs-panel mb-3">
+    <div class="fs-panel-head">
+        <h2><i class="bi bi-bar-chart-fill"></i> @L["Rides"]</h2>
+        <select class="fs-period-pill fs-noprint" id="ReportPeriod" aria-label="@L["Rides"].Value">
+            <option value="week">@L["ThisWeek"]</option>
+            <option value="month">@L["ThisMonth"]</option>
+            <option value="year">@L["ThisYear"]</option>
+        </select>
+    </div>
+    <div class="fs-chart" id="ReportChart"></div>
+</div>
+
+<div class="fs-card fs-panel">
+    <div class="fs-panel-head"><h2>@L["TopDrivers"]</h2></div>
+    <table class="fs-table-plain">
+        <thead><tr><th>@L["Driver"]</th><th>@L["Rides"]</th><th>@L["Rating"]</th></tr></thead>
+        <tbody id="TopDriversBody"></tbody>
+    </table>
+</div>

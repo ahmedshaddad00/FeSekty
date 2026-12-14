@@ -1,0 +1,45 @@
+@page
+@model FeSekty.Web.Pages.Settings.Universities.IndexModel
+@using FeSekty.Web.Menus
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@using FeSekty.Permissions
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@inject IPageLayout PageLayout
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    PageLayout.Content.Title = L["Menu:Universities"].Value;
+    PageLayout.Content.MenuItemName = FeSektyMenus.Settings;
+}
+
+@section scripts {
+    <abp-script src="/Pages/Settings/Universities/index.js" />
+}
+
+<input type="search" class="fs-search" placeholder="@L["SearchUniversities"].Value" aria-label="@L["SearchUniversities"].Value" />
+
+<div class="fs-head">
+    <div>
+        <h1>@L["Menu:Universities"]</h1>
+        <div class="fs-sub">@L["UniversitiesSub"]</div>
+    </div>
+    @if (await AuthorizationService.IsGrantedAsync(FeSektyPermissions.Universities.Manage))
+    {
+        <button type="button" id="NewUniversityButton" class="fs-btn">@L["NewUniversity"]</button>
+    }
+</div>
+
+<div class="fs-bar">
+    <div class="fs-filters">
+        <button type="button" class="fs-pill on" data-status="">@L["All"]</button>
+        <button type="button" class="fs-pill" data-status="true">@L["Enum:RideRouteStatus.0"]</button>
+        <button type="button" class="fs-pill" data-status="false">@L["Enum:RideRouteStatus.1"]</button>
+    </div>
+    <div class="fs-bar-end"></div>
+</div>
+
+<div class="fs-card fs-table-card">
+    <table id="UniversitiesTable" class="w-100"></table>
+</div>

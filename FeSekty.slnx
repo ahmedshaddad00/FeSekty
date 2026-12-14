@@ -11,6 +11,9 @@
         <Project Path="src/FeSekty.Application.Contracts/FeSekty.Application.Contracts.csproj" />
         <Project Path="src/FeSekty.HttpApi/FeSekty.HttpApi.csproj" />
         <Project Path="src/FeSekty.HttpApi.Client/FeSekty.HttpApi.Client.csproj" />
+        <Project Path="src/FeSekty.Mobile.Application.Contracts/FeSekty.Mobile.Application.Contracts.csproj" />
+        <Project Path="src/FeSekty.Mobile.Application/FeSekty.Mobile.Application.csproj" />
+        <Project Path="src/FeSekty.Mobile.HttpApi/FeSekty.Mobile.HttpApi.csproj" />
         <Project Path="src/FeSekty.DbMigrator/FeSekty.DbMigrator.csproj" />
     </Folder>
     <Folder Name="/test/">

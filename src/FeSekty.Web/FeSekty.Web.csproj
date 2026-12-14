@@ -53,6 +53,8 @@
   <ItemGroup>
     <ProjectReference Include="..\FeSekty.Application\FeSekty.Application.csproj" />
     <ProjectReference Include="..\FeSekty.HttpApi\FeSekty.HttpApi.csproj" />
+    <ProjectReference Include="..\FeSekty.Mobile.Application\FeSekty.Mobile.Application.csproj" />
+    <ProjectReference Include="..\FeSekty.Mobile.HttpApi\FeSekty.Mobile.HttpApi.csproj" />
     <ProjectReference Include="..\FeSekty.EntityFrameworkCore\FeSekty.EntityFrameworkCore.csproj" />
   </ItemGroup>
 

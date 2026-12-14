@@ -1,0 +1,31 @@
+.fs-settings { display: grid; gap: 20px; max-width: 880px; }
+.fs-profile { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .fs-profile { grid-template-columns: 1fr; } }
+
+.fs-set-card { padding: 24px; }
+.fs-set-card h2 { font-size: 16px; font-weight: 700; margin: 0 0 12px; }
+.fs-set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid #EEF1F4; }
+.fs-set-row:first-of-type { border-top: 0; }
+.fs-set-row b { font-size: 14px; }
+.fs-set-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+.fs-set-link { display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: inherit; }
+.fs-set-link:hover { color: inherit; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); }
+.fs-set-arrow { font-size: 26px; line-height: 1; color: #9AA3AE; }
+
+.fs-btn-ghost { background: #fff !important; color: #1F7A52 !important; border: 1px solid #1F7A52 !important; text-decoration: none; }
+
+.fs-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex: none; margin: 0; cursor: pointer; }
+.fs-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.fs-switch span { position: absolute; inset: 0; border-radius: 24px; background: #D5DAE0; transition: background .2s; }
+.fs-switch span::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.fs-switch input:checked + span { background: #1F7A52; }
+.fs-switch input:checked + span::before { transform: translateX(20px); }
+.fs-switch input:focus-visible + span { outline: 2px solid #2F8A62; outline-offset: 2px; }
+[dir="rtl"] .fs-switch span::before { left: auto; right: 3px; }
+[dir="rtl"] .fs-switch input:checked + span::before { transform: translateX(-20px); }
+
+.fs-photo-card { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.fs-photo-card h2 { align-self: flex-start; }
+.fs-photo { width: 96px; height: 96px; border-radius: 50%; background: #E3F1EA center / cover no-repeat; color: #1F7A52; font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.fs-photo.has-photo span { display: none; }

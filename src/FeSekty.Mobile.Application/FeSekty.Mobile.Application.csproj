@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>FeSekty.Mobile</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FeSekty.Mobile.Application.Contracts\FeSekty.Mobile.Application.Contracts.csproj" />
+    <ProjectReference Include="..\FeSekty.Domain\FeSekty.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Ddd.Application" Version="10.7.0" />
+  </ItemGroup>
+
+</Project>

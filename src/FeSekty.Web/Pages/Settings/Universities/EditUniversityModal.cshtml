@@ -1,0 +1,25 @@
+@page
+@model FeSekty.Web.Pages.Settings.Universities.EditUniversityModalModel
+@using FeSekty.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@inject IHtmlLocalizer<FeSektyResource> L
+@{
+    Layout = null;
+}
+
+<form method="post" asp-page="/Settings/Universities/EditUniversityModal">
+    <abp-modal>
+        <abp-modal-header title="@Model.Name"></abp-modal-header>
+        <abp-modal-body>
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label class="form-label">@L["Code"]</label>
+                <input type="text" class="form-control" value="@Model.Code" readonly />
+            </div>
+            <abp-input asp-for="University.EmailDomain" />
+            <abp-input asp-for="University.IsActive" />
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</form>

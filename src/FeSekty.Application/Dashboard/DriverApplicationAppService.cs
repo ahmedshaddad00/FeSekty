@@ -62,8 +62,10 @@ public class DriverApplicationAppService : FeSektyAppService, IDriverApplication
         }
 
         var total = await AsyncExecuter.CountAsync(query);
-        var items = await AsyncExecuter.ToListAsync(query
-            .OrderByDescending(x => x.CreationTime)
+        var ordered = string.Equals(input.Sorting?.Trim(), "creationTime asc", StringComparison.OrdinalIgnoreCase)
+            ? query.OrderBy(x => x.CreationTime)
+            : query.OrderByDescending(x => x.CreationTime);
+        var items = await AsyncExecuter.ToListAsync(ordered
             .Skip(input.SkipCount)
             .Take(input.MaxResultCount)
             .Select(ToDto));

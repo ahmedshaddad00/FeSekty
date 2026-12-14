@@ -45,7 +45,9 @@ public class DriverApplicationManager : DomainService
             LicenseNumber = application.LicenseNumber,
             VehicleModel = application.VehicleModel,
             PlateNumber = application.PlateNumber,
-            Seats = application.Seats
+            Seats = application.Seats,
+            LicenseFile = application.LicenseFile,
+            CarPhotoFile = application.CarPhotoFile
         });
 
         var user = await _userManager.GetByIdAsync(application.UserId);
