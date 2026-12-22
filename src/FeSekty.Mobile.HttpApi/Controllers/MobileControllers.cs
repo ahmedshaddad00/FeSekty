@@ -12,6 +12,7 @@ namespace FeSekty.Mobile.Controllers;
 [Area("mobile")]
 [RemoteService(Name = MobileConsts.RemoteServiceName)]
 [Authorize(AuthenticationSchemes = MobileConsts.AuthenticationScheme)]
+[ActiveAccount]
 public abstract class MobileControllerBase : AbpControllerBase
 {
 }

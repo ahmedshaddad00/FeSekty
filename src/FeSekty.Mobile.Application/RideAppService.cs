@@ -33,6 +33,7 @@ public class RideAppService : MobileAppService, IRideAppService
     private readonly IRepository<DriverProfile, Guid> _drivers;
     private readonly IRepository<DriverApplication, Guid> _applications;
     private readonly IIdentityUserRepository _users;
+    private readonly AccountRestrictionManager _restrictions;
     private readonly IConfiguration _configuration;
 
     public RideAppService(
@@ -43,6 +44,7 @@ public class RideAppService : MobileAppService, IRideAppService
         IRepository<DriverProfile, Guid> drivers,
         IRepository<DriverApplication, Guid> applications,
         IIdentityUserRepository users,
+        AccountRestrictionManager restrictions,
         IConfiguration configuration)
     {
         _rides = rides;
@@ -52,6 +54,7 @@ public class RideAppService : MobileAppService, IRideAppService
         _drivers = drivers;
         _applications = applications;
         _users = users;
+        _restrictions = restrictions;
         _configuration = configuration;
     }
 
@@ -74,11 +77,15 @@ public class RideAppService : MobileAppService, IRideAppService
         }
 
         var today = Today;
+        var drivers = await _drivers.GetQueryableAsync();
+        var riders = await _riders.GetQueryableAsync();
         var query = (await _rides.WithDetailsAsync(r => r.Days))
             .Where(r => r.UniversityId == university.Id
                         && r.Status == RideStatus.Active
                         && r.SeatsTaken < r.Seats
                         && r.DriverUserId != me
+                        && !drivers.Any(d => d.UserId == r.DriverUserId && d.Status != AccountStatus.Active)
+                        && !riders.Any(p => p.UserId == r.DriverUserId && p.Status != AccountStatus.Active)
                         && r.Days.Any(d => d.Date >= today));
         if (!string.IsNullOrWhiteSpace(input.Origin))
         {
@@ -105,10 +112,7 @@ public class RideAppService : MobileAppService, IRideAppService
                 _ => "Add your car details before publishing a ride."
             });
         }
-        if (driver.Status != AccountStatus.Active)
-        {
-            throw new UserFriendlyException("Your driver account is suspended.");
-        }
+        EnsureActive(driver);
 
         var universityId = (await _riders.FirstOrDefaultAsync(r => r.UserId == me))?.UniversityId
                            ?? throw new UserFriendlyException("Your account is not linked to a university.");
@@ -179,7 +183,7 @@ public class RideAppService : MobileAppService, IRideAppService
         {
             throw new UserFriendlyException("You cannot join your own ride.");
         }
-        if (ride.Status != RideStatus.Active || !ride.Days.Any(d => d.Date >= Today))
+        if (ride.Status != RideStatus.Active || !ride.Days.Any(d => d.Date >= Today) || await IsRestrictedDriverAsync(ride.DriverUserId))
         {
             throw new UserFriendlyException("This ride is no longer available.");
         }
@@ -212,6 +216,11 @@ public class RideAppService : MobileAppService, IRideAppService
         var request = await _requests.GetAsync(requestId);
         var ride = await GetRideAsync(request.RideId);
         EnsureOwner(ride);
+        EnsureActive(await _drivers.FirstOrDefaultAsync(d => d.UserId == ride.DriverUserId));
+        if (await _restrictions.FindRestrictionMessageAsync(request.RiderUserId) != null)
+        {
+            throw new UserFriendlyException("This student can no longer join rides.");
+        }
 
         request.Accept(ride, Clock.Now);
         await _rides.UpdateAsync(ride);
@@ -230,6 +239,18 @@ public class RideAppService : MobileAppService, IRideAppService
     }
 
     // ---------- helpers ----------
+
+    private static void EnsureActive(DriverProfile? driver)
+    {
+        if (driver != null && driver.Status != AccountStatus.Active)
+        {
+            throw new UserFriendlyException("Your driver account is suspended.");
+        }
+    }
+
+    private async Task<bool> IsRestrictedDriverAsync(Guid userId) =>
+        await _drivers.AnyAsync(d => d.UserId == userId && d.Status != AccountStatus.Active)
+        || await _restrictions.FindRestrictionMessageAsync(userId) != null;
 
     private async Task<Ride> GetRideAsync(Guid id)
     {

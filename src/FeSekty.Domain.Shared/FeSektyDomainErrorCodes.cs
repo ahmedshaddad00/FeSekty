@@ -2,6 +2,7 @@ namespace FeSekty;
 
 public static class FeSektyDomainErrorCodes
 {
+    public const string AccountRestricted = "FeSekty:AccountRestricted";
     public const string ApplicationAlreadyReviewed = "FeSekty:ApplicationAlreadyReviewed";
     public const string DriverAlreadyExists = "FeSekty:DriverAlreadyExists";
     public const string InvalidSeats = "FeSekty:InvalidSeats";

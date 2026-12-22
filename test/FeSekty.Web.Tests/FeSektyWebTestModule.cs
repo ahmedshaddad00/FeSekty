@@ -5,12 +5,15 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using FeSekty.EntityFrameworkCore;
 using FeSekty.Web;
 using FeSekty.Web.Menus;
+using Volo.Abp.AspNetCore.Security.Claims;
 using Volo.Abp.AspNetCore.TestBase;
 using Volo.Abp.Modularity;
 using Volo.Abp.OpenIddict;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.UI.Navigation;
 
 namespace FeSekty;
@@ -46,6 +49,9 @@ public class FeSektyWebTestModule : AbpModule
     {
         ConfigureLocalizationServices(context.Services);
         ConfigureNavigationServices(context.Services);
+
+        // The test base signs in a fixed fake user. Requests here use the user of their own token.
+        context.Services.Replace(ServiceDescriptor.Singleton<ICurrentPrincipalAccessor, HttpContextCurrentPrincipalAccessor>());
     }
 
     private static void ConfigureLocalizationServices(IServiceCollection services)
