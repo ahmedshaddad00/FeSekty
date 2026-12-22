@@ -230,6 +230,7 @@ public class FeSektyWebModule : AbpModule
         context.Services.AddOpenIddict().AddServer(options =>
         {
             options.AddEventHandler(FeSekty.Web.OpenIddict.RejectRestrictedAccountHandler.Descriptor);
+            options.AddEventHandler(FeSekty.Web.OpenIddict.RejectOutdatedRefreshTokenHandler.Descriptor);
         });
         context.Services.ForwardIdentityAuthenticationForBearer(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
         context.Services.Configure<AbpClaimsPrincipalFactoryOptions>(options =>

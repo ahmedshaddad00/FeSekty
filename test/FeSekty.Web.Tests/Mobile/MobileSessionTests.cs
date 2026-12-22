@@ -16,22 +16,23 @@ using OpenIddict.Abstractions;
 using Shouldly;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Identity;
+using Volo.Abp.Uow;
 using Xunit;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using IdentityUser = Volo.Abp.Identity.IdentityUser;
 
 namespace FeSekty.Mobile;
 
-/// <summary>Accounts restricted in the admin portal, seen through the HTTP endpoints of the app.</summary>
+/// <summary>Accounts restricted in the admin portal and sessions ended by a password change, seen through the HTTP endpoints of the app.</summary>
 [Collection(FeSektyTestConsts.CollectionDefinitionName)]
-public class RestrictedAccountTests : FeSektyWebTestBase
+public class MobileSessionTests : FeSektyWebTestBase
 {
-    private const string ClientId = "RestrictedAccountTests";
+    private const string ClientId = "MobileSessionTests";
     private const string Password = "Secret123";
     private const string ApiScope = "FeSekty";
     private const string Api = "/api/mobile/v1";
 
-    public RestrictedAccountTests()
+    public MobileSessionTests()
     {
         // The token endpoint refuses plain HTTP.
         Client.BaseAddress = new Uri("https://localhost");
@@ -123,6 +124,40 @@ public class RestrictedAccountTests : FeSektyWebTestBase
 
         await UpdateRiderAsync(rider.Id, r => r.Activate());
         (await SendAsync(HttpMethod.Post, accept, driverToken)).Status.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Changing_The_Password_Ends_Older_Sessions()
+    {
+        var user = await CreateUserAsync();
+        var phone = await SignInAsync(user.Email);
+        var refreshed = await RequestTokenAsync(RefreshGrant(phone.Refresh));
+        refreshed.Status.ShouldBe(HttpStatusCode.OK);
+        var secondRefresh = refreshed.Body.GetProperty("refresh_token").GetString()!;
+        var other = await SignInAsync(user.Email);
+
+        const string newPassword = "Changed456";
+        using (var scope = ServiceProvider.CreateScope())
+        using (var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            await scope.ServiceProvider.GetRequiredService<IOptions<IdentityOptions>>().SetAsync();
+            var manager = scope.ServiceProvider.GetRequiredService<IdentityUserManager>();
+            var entity = await manager.GetByIdAsync(user.Id);
+            var result = await manager.ResetPasswordAsync(entity, await manager.GeneratePasswordResetTokenAsync(entity), newPassword);
+            result.Succeeded.ShouldBeTrue(result.ToString());
+            await uow.CompleteAsync();
+        }
+
+        foreach (var token in new[] { secondRefresh, other.Refresh })
+        {
+            var response = await RequestTokenAsync(RefreshGrant(token));
+            response.Status.ShouldBe(HttpStatusCode.BadRequest);
+            response.Body.GetProperty("error").GetString().ShouldBe(Errors.InvalidGrant);
+        }
+
+        var signIn = await RequestTokenAsync(PasswordGrant(user.Email, newPassword));
+        signIn.Status.ShouldBe(HttpStatusCode.OK);
+        (await RequestTokenAsync(RefreshGrant(signIn.Body.GetProperty("refresh_token").GetString()!))).Status.ShouldBe(HttpStatusCode.OK);
     }
 
     // ---------- helpers ----------
