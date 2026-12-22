@@ -23,33 +23,45 @@
         return { max: 40 * mag, step: 10 * mag };
     }
 
-    // Draws a line or bar chart into container. data = { labels: [], counts: [] }
-    fsCharts.draw = function (container, data, type) {
+    // Draws a line or bar chart into container at its real size, and again when the width changes.
+    // data = { labels: [], counts: [] }; plotHeight = height of the drawing area in px.
+    fsCharts.draw = function (container, data, type, plotHeight) {
         var box = typeof container === 'string' ? document.querySelector(container) : container;
         if (!box) { return; }
         box.innerHTML = '';
+        box.fsDraw = function () { fsCharts.draw(box, data, type, plotHeight); };
+        if (!box.fsObserver && window.ResizeObserver) {
+            var width = box.clientWidth;
+            box.fsObserver = new ResizeObserver(function () {
+                if (box.clientWidth && box.clientWidth !== width) {
+                    width = box.clientWidth;
+                    box.fsDraw();
+                }
+            });
+            box.fsObserver.observe(box);
+        }
         var labels = data.labels || [], counts = data.counts || [];
-        var W = 720, H = 270, L = 40, R = 12, T = 22, B = 28;
-        var pw = W - L - R, ph = H - T - B;
+        var W = Math.max(280, box.clientWidth || 682), L = type === 'bar' ? 32 : 48, R = type === 'bar' ? 0 : 8, T = type === 'bar' ? 18 : 14, B = 32;
+        var ph = plotHeight || 230, pw = W - L - R, H = ph + T + B;
         var scale = niceScale(Math.max.apply(null, counts.concat([0])));
         var max = scale.max;
         var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, 'class': 'fs-chart-svg', role: 'img' });
         var n = Math.max(labels.length, 1);
         var slot = pw / n;
-        var labelEvery = Math.ceil(n / 12);
+        var labelEvery = Math.ceil(n / Math.min(12, Math.max(3, Math.floor(pw / 48))));
         var id = 'fsGrad' + (++uid);
 
         for (var g = 0; g <= 4; g++) {
             var gy = T + ph - (ph * g / 4);
             svg.appendChild(el('line', { x1: L, x2: W - R, y1: gy, y2: gy, 'class': 'fs-chart-grid' }));
-            svg.appendChild(el('text', { x: L - 8, y: gy + 4, 'text-anchor': 'end', 'class': 'fs-chart-axis' }, String(scale.step * g)));
+            svg.appendChild(el('text', { x: L - 14, y: gy + 4, 'text-anchor': 'end', 'class': 'fs-chart-axis' }, String(scale.step * g)));
         }
 
         function x(i) { return L + slot * i + slot / 2; }
         function y(v) { return T + ph - (v / max) * ph; }
 
         if (type === 'bar') {
-            var bw = Math.max(6, Math.min(38, slot * 0.6));
+            var bw = Math.max(6, Math.min(57, slot * 0.6));
             counts.forEach(function (c, i) {
                 var top = y(c), h = Math.max(0, T + ph - top), r = Math.min(4, h);
                 // Rounded top corners only.
@@ -66,7 +78,7 @@
         } else {
             var defs = el('defs');
             var grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 });
-            grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#12453A', 'stop-opacity': 0.22 }));
+            grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#12453A', 'stop-opacity': 0.24 }));
             grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#12453A', 'stop-opacity': 0 }));
             defs.appendChild(grad);
             svg.appendChild(defs);
@@ -84,7 +96,7 @@
 
         labels.forEach(function (lb, i) {
             if (i % labelEvery === 0) {
-                svg.appendChild(el('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'class': 'fs-chart-axis' }, lb));
+                svg.appendChild(el('text', { x: x(i), y: T + ph + 28, 'text-anchor': 'middle', 'class': 'fs-chart-axis' }, lb));
             }
         });
         box.appendChild(svg);

@@ -68,6 +68,11 @@ public class RiderDto : EntityDto<Guid>
 
 public class RiderListInput : AccountListInput
 {
+    public string? University { get; set; }
+    public DateTime? From { get; set; }
+
+    /// <summary>Last day included.</summary>
+    public DateTime? To { get; set; }
     public IdVerificationStatus? IdVerification { get; set; }
 }
 
@@ -76,6 +81,12 @@ public class RiderStatsDto
     public int Total { get; set; }
     public int TotalGrowthPercent { get; set; }
     public int ActiveToday { get; set; }
+    public int Active { get; set; }
+
+    /// <summary>Growth of active accounts since yesterday, in percent.</summary>
+    public int ActiveGrowthPercent { get; set; }
+    public int Blocked { get; set; }
+    public int Suspended { get; set; }
     public int Banned { get; set; }
     public int PendingIdVerification { get; set; }
 }
@@ -99,11 +110,17 @@ public class DriverDto : EntityDto<Guid>
     public int Rides { get; set; }
     public bool HasLicenseFile { get; set; }
     public bool HasCarPhoto { get; set; }
+
+    /// <summary>True for a pending applicant without a driver profile; Id is then the application id.</summary>
+    public bool IsApplicant { get; set; }
 }
 
 public class DriverListInput : AccountListInput
 {
     public DriverAvailability? Availability { get; set; }
+
+    /// <summary>Only applicants waiting for review.</summary>
+    public bool PendingOnly { get; set; }
 }
 
 public class DriverStatsDto

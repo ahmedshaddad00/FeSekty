@@ -16,6 +16,12 @@ public class ReasonModel : FeSektyPageModel
     [BindProperty(SupportsGet = true)]
     public Guid Id { get; set; }
 
+    /// <summary>Restriction to apply when Kind is "rider" or "driver".</summary>
+    [BindProperty]
+    public AccountStatus Status { get; set; } = AccountStatus.Banned;
+
+    public bool CanChooseStatus => Kind is "rider" or "driver";
+
     [BindProperty]
     public ReasonInput Input { get; set; } = new();
 
@@ -41,10 +47,23 @@ public class ReasonModel : FeSektyPageModel
         switch (Kind)
         {
             case "rider":
-                await _riders.BanAsync(Id, Input);
+                await (Status switch
+                {
+                    AccountStatus.Blocked => _riders.BlockAsync(Id, Input),
+                    AccountStatus.Suspended => _riders.SuspendAsync(Id, Input),
+                    _ => _riders.BanAsync(Id, Input)
+                });
                 break;
             case "driver":
-                await _drivers.BanAsync(Id, Input);
+                await (Status switch
+                {
+                    AccountStatus.Blocked => _drivers.BlockAsync(Id, Input),
+                    AccountStatus.Suspended => _drivers.SuspendAsync(Id, Input),
+                    _ => _drivers.BanAsync(Id, Input)
+                });
+                break;
+            case "applicant":
+                await _applications.BanAsync(Id, Input);
                 break;
             case "application":
                 await _applications.RejectAsync(Id, Input);

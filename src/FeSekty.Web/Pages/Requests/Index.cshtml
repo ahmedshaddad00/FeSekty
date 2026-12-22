@@ -9,15 +9,11 @@
     PageLayout.Content.Title = L["Menu:Requests"].Value;
 }
 
-@section styles {
-    <abp-style src="/css/requests-rides.css" />
-}
-
 @section scripts {
     <abp-script src="/Pages/Requests/index.js" />
 }
 
-<input type="search" class="fs-search" placeholder="@L["SearchRequestsPlaceholder"].Value" aria-label="@L["SearchRequestsPlaceholder"].Value" />
+<input type="search" class="fs-search" placeholder="@L["SearchPlaceholder"].Value" aria-label="@L["SearchRequestsPlaceholder"].Value" />
 
 <div class="fs-head">
     <div>
@@ -30,10 +26,10 @@
 
 <div class="fs-bar">
     <div class="fs-filters">
-        <button type="button" class="fs-pill on" data-status="">@L["All"]</button>
-        <button type="button" class="fs-pill" data-status="0">@L["Enum:RideJoinRequestStatus.0"]</button>
-        <button type="button" class="fs-pill" data-status="1">@L["Enum:RideJoinRequestStatus.1"]</button>
-        <button type="button" class="fs-pill" data-status="2">@L["Enum:RideJoinRequestStatus.2"]</button>
+        <button type="button" class="fs-pill on" data-status="">@L["All"] <span data-count="total"></span></button>
+        <button type="button" class="fs-pill" data-status="0">@L["Enum:RideJoinRequestStatus.0"] <span data-count="pending"></span></button>
+        <button type="button" class="fs-pill" data-status="1">@L["Enum:RideJoinRequestStatus.1"] <span data-count="accepted"></span></button>
+        <button type="button" class="fs-pill" data-status="2">@L["Enum:RideJoinRequestStatus.2"] <span data-count="rejected"></span></button>
     </div>
     <div class="fs-bar-end"></div>
 </div>

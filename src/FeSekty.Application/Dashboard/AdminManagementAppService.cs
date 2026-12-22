@@ -17,7 +17,6 @@ namespace FeSekty.Dashboard;
 [Authorize(IdentityPermissions.Users.Default)]
 public class AdminManagementAppService : FeSektyAppService, IAdminManagementAppService
 {
-    public const string AdminRoleName = "admin";
     public const string IsActiveSettingName = "FeSekty.Admin.IsActive";
 
     private readonly IRepository<IdentityUser, Guid> _users;
@@ -43,11 +42,6 @@ public class AdminManagementAppService : FeSektyAppService, IAdminManagementAppS
     public async Task<PagedResultDto<AdminDto>> GetListAsync(AdminListInput input)
     {
         var query = await CreateAdminQueryAsync();
-        if (query == null)
-        {
-            return new PagedResultDto<AdminDto>(0, new List<AdminDto>());
-        }
-
         if (!string.IsNullOrWhiteSpace(input.Filter))
         {
             var f = input.Filter.Trim();
@@ -63,7 +57,7 @@ public class AdminManagementAppService : FeSektyAppService, IAdminManagementAppS
             .Take(input.MaxResultCount));
 
         var ids = users.Select(u => u.Id).ToList();
-        var roleNames = await GetRoleNamesAsync(users);
+        var roleNames = await GetPortalRolesAsync();
         var lastLogs = await GetLastSecurityLogsAsync(ids);
 
         var items = new List<AdminDto>();
@@ -84,7 +78,7 @@ public class AdminManagementAppService : FeSektyAppService, IAdminManagementAppS
                 Email = u.Email,
                 PhoneNumber = u.PhoneNumber,
                 Roles = u.Roles.Select(r => roleNames.TryGetValue(r.RoleId, out var n) ? n : null)
-                    .Where(n => n != null).Select(n => n!).OrderBy(n => n).ToList(),
+                    .Where(n => n != null).Select(n => n!).OrderBy(RoleOrder).ToList(),
                 LastActive = lastActive,
                 IsActive = await IsActiveAsync(u.Id),
                 CreationTime = u.CreationTime
@@ -96,24 +90,23 @@ public class AdminManagementAppService : FeSektyAppService, IAdminManagementAppS
 
     public async Task<AdminStatsDto> GetStatsAsync()
     {
-        var stats = new AdminStatsDto();
-        var query = await CreateAdminQueryAsync();
-        if (query != null)
+        var roles = await GetPortalRolesAsync();
+        var admins = await AsyncExecuter.ToListAsync(await CreateAdminQueryAsync());
+        var stats = new AdminStatsDto
         {
-            var ids = await AsyncExecuter.ToListAsync(query.Select(u => u.Id));
-            stats.TotalAdmins = ids.Count;
-            foreach (var id in ids)
+            TotalAdmins = admins.Count,
+            SuperAdmins = admins.Count(u => u.Roles.Any(r => roles.GetValueOrDefault(r.RoleId) == PortalRoles.SuperAdmin)),
+            RoleNames = roles.Values.OrderBy(RoleOrder).ToList(),
+            Roles = roles.Count
+        };
+        foreach (var admin in admins)
+        {
+            if (await IsActiveAsync(admin.Id))
             {
-                if (await IsActiveAsync(id))
-                {
-                    stats.ActiveNow++;
-                }
+                stats.ActiveNow++;
             }
         }
 
-        var roles = await _roles.GetQueryableAsync();
-        stats.RoleNames = await AsyncExecuter.ToListAsync(roles.OrderBy(r => r.Name).Select(r => r.Name));
-        stats.Roles = stats.RoleNames.Count;
         return stats;
     }
 
@@ -126,55 +119,32 @@ public class AdminManagementAppService : FeSektyAppService, IAdminManagementAppS
         }
 
         var user = await _userManager.GetByIdAsync(userId);
-        var roleName = await FindAdminRoleNameAsync()
-                       ?? throw new UserFriendlyException(L["AdminRoleNotFound"]);
-
-        if (!await _userManager.IsInRoleAsync(user, roleName))
+        var roles = (await _userManager.GetRolesAsync(user)).Intersect(PortalRoles.All).ToList();
+        if (roles.Contains(PortalRoles.SuperAdmin))
         {
-            return;
+            throw new UserFriendlyException(L["CannotRemoveSuperAdmin"]);
         }
 
-        (await _userManager.RemoveFromRoleAsync(user, roleName)).CheckErrors();
+        if (roles.Count > 0)
+        {
+            (await _userManager.RemoveFromRolesAsync(user, roles)).CheckErrors();
+        }
     }
 
-    private async Task<IQueryable<IdentityUser>?> CreateAdminQueryAsync()
-    {
-        var roleId = await FindAdminRoleIdAsync();
-        if (roleId == null)
-        {
-            return null;
-        }
+    private static int RoleOrder(string name) => PortalRoles.All.ToList().IndexOf(name);
 
+    private async Task<IQueryable<IdentityUser>> CreateAdminQueryAsync()
+    {
+        var roleIds = (await GetPortalRolesAsync()).Keys.ToList();
         var users = await _users.WithDetailsAsync(u => u.Roles);
-        return users.Where(u => u.Roles.Any(r => r.RoleId == roleId.Value));
+        return users.Where(u => u.Roles.Any(r => roleIds.Contains(r.RoleId)));
     }
 
-    private async Task<Guid?> FindAdminRoleIdAsync()
+    private async Task<Dictionary<Guid, string>> GetPortalRolesAsync()
     {
-        var normalized = AdminRoleName.ToUpperInvariant();
+        var names = PortalRoles.All.ToList();
         var roles = await _roles.GetQueryableAsync();
-        var role = await AsyncExecuter.FirstOrDefaultAsync(roles.Where(r => r.NormalizedName == normalized));
-        return role?.Id;
-    }
-
-    private async Task<string?> FindAdminRoleNameAsync()
-    {
-        var normalized = AdminRoleName.ToUpperInvariant();
-        var roles = await _roles.GetQueryableAsync();
-        var role = await AsyncExecuter.FirstOrDefaultAsync(roles.Where(r => r.NormalizedName == normalized));
-        return role?.Name;
-    }
-
-    private async Task<Dictionary<Guid, string>> GetRoleNamesAsync(List<IdentityUser> users)
-    {
-        var roleIds = users.SelectMany(u => u.Roles.Select(r => r.RoleId)).Distinct().ToList();
-        if (roleIds.Count == 0)
-        {
-            return new Dictionary<Guid, string>();
-        }
-
-        var roles = await _roles.GetQueryableAsync();
-        var list = await AsyncExecuter.ToListAsync(roles.Where(r => roleIds.Contains(r.Id)));
+        var list = await AsyncExecuter.ToListAsync(roles.Where(r => names.Contains(r.Name)));
         return list.ToDictionary(r => r.Id, r => r.Name);
     }
 

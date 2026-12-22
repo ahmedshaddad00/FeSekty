@@ -37,10 +37,24 @@ public class RideRequestAppService : FeSektyAppService, IRideRequestAppService
             query = query.Where(x => x.Status == input.Status);
         }
 
+        if (input.From.HasValue)
+        {
+            var from = input.From.Value.Date;
+            query = query.Where(x => x.CreationTime >= from);
+        }
+
+        if (input.To.HasValue)
+        {
+            var before = input.To.Value.Date.AddDays(1);
+            query = query.Where(x => x.CreationTime < before);
+        }
+
         if (!string.IsNullOrWhiteSpace(input.Filter))
         {
             var f = input.Filter.Trim();
-            query = query.Where(x =>
+            // "#4587" or "4587" also finds the ride or request with that number.
+            var number = int.TryParse(f.TrimStart('#'), out var n) ? n : -1;
+            query = query.Where(x => x.Number == number ||
                 x.RiderName!.Contains(f) || x.RiderEmail!.Contains(f) || x.DriverName!.Contains(f) ||
                 x.PickupPoint.Contains(f) || x.Destination.Contains(f));
         }
@@ -62,9 +76,14 @@ public class RideRequestAppService : FeSektyAppService, IRideRequestAppService
 
         int Count(RideJoinRequestStatus s) => counts.Where(c => c.Status == s).Sum(c => c.Count);
 
+        var total = counts.Sum(c => c.Count);
+        var today = Clock.Now.Date;
+        var newToday = await AsyncExecuter.CountAsync(requests.Where(x => x.CreationTime >= today));
+
         return new RideRequestStatsDto
         {
-            Total = counts.Sum(c => c.Count),
+            Total = total,
+            TotalGrowthPercent = GrowthMath.Percent(newToday, total - newToday),
             Pending = Count(RideJoinRequestStatus.Pending),
             Accepted = Count(RideJoinRequestStatus.Accepted),
             Rejected = Count(RideJoinRequestStatus.Rejected),
@@ -123,6 +142,7 @@ public class RideRequestAppService : FeSektyAppService, IRideRequestAppService
             select new RideRequestDto
             {
                 Id = q.Id,
+                Number = q.Number,
                 RideId = q.RideId,
                 RiderUserId = q.RiderUserId,
                 RiderName = ru == null ? null : ru.Name != null && ru.Name != "" ? ru.Name + " " + ru.Surname : ru.UserName,

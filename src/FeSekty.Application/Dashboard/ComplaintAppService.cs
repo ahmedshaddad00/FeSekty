@@ -40,7 +40,10 @@ public class ComplaintAppService : FeSektyAppService, IComplaintAppService
         if (!string.IsNullOrWhiteSpace(input.Filter))
         {
             var f = input.Filter.Trim();
-            query = query.Where(x => x.Subject.Contains(f) || x.FromName!.Contains(f) || x.AgainstName!.Contains(f));
+            // "#C-212", "C-212" or "212" also finds the complaint with that number.
+            var digits = f.TrimStart('#').TrimStart('C', 'c').TrimStart('-');
+            var number = int.TryParse(digits, out var n) ? n : -1;
+            query = query.Where(x => x.Number == number || x.Subject.Contains(f) || x.FromName!.Contains(f) || x.AgainstName!.Contains(f));
         }
 
         var total = await AsyncExecuter.CountAsync(query);
@@ -146,6 +149,7 @@ public class ComplaintAppService : FeSektyAppService, IComplaintAppService
             select new ComplaintDto
             {
                 Id = c.Id,
+                Number = c.Number,
                 FromUserId = c.FromUserId,
                 FromName = u.Name != null && u.Name != "" ? u.Name + " " + u.Surname : u.UserName,
                 AgainstUserId = c.AgainstUserId,

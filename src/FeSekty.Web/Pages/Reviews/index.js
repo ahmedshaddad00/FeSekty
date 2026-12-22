@@ -8,24 +8,17 @@ $(function () {
     fs.refreshStats = function () {
         service.getStats().then(function (s) {
             var total = s.total || 0;
-            $('#AvgValue').text((s.average || 0).toFixed(1));
+            $('#AvgValue').text(total ? s.average.toFixed(1) : '—');
             $('#AvgStars').html(fs.stars(s.average || 0));
             $('#AvgSub').text(abp.utils.formatString(fs.l('FromNReviews'), total.toLocaleString()));
             var rows = '';
             for (var i = 5; i >= 1; i--) {
                 var c = (s.distribution && s.distribution[i]) || 0;
                 var pct = total ? Math.round(c * 100 / total) : 0;
-                rows += '<div class="fs-rv-row" title="' + fs.enc(c.toLocaleString()) + '"><span>' + i + ' <i class="bi bi-star-fill"></i></span>' +
+                rows += '<div class="fs-rv-row" title="' + fs.enc(c.toLocaleString()) + '"><span>' + i + ' <i class="fs-star">★</i></span>' +
                     '<div class="fs-rv-bar"><span style="width:' + pct + '%"></span></div><span class="fs-rv-pct">' + pct + '%</span></div>';
             }
             $('#Distribution').html(rows);
-            var five = (s.distribution && s.distribution[5]) || 0;
-            fs.statCards([
-                { label: 'AverageRating', value: (s.average || 0).toFixed(1), sub: 'OutOfFive', icon: 'bi bi-star-half', tone: 'amber' },
-                { label: 'TotalReviews', value: total, sub: 'AllReviews', icon: 'bi bi-chat-square-text', tone: 'green' },
-                { label: 'FiveStarShare', value: (total ? Math.round(five * 100 / total) : 0) + '%', sub: abp.utils.formatString(fs.l('FiveStarCount'), five.toLocaleString()), icon: 'bi bi-star-fill', tone: 'blue' },
-                { label: 'FlaggedReviews', value: s.flagged || 0, sub: 'NeedsAttention', icon: 'bi bi-flag', tone: 'red', amber: (s.flagged || 0) > 0 }
-            ]);
         });
     };
     fs.refreshStats();
@@ -38,19 +31,23 @@ $(function () {
             title: '',
             data: null,
             render: function (v, t, r) {
-                return '<div class="fs-rv-item"><span class="fs-av">' + fs.enc(fs.initials(r.reviewerName)) + '</span><div class="fs-rv-body">' +
-                    '<div class="fs-rv-name">' + fs.enc(r.reviewerName) + ' ' + fs.stars(r.stars) +
-                    (r.isFlagged ? ' ' + fs.pill(fs.l('Flagged'), 'red') : '') + '</div>' +
-                    '<div class="fs-rv-comment">' + fs.enc(r.comment || '—') + '</div>' +
-                    '<div class="fs-rv-meta">' + fs.enc(role(r) + ': ' + (r.targetName || '—')) + ' · ' + fs.enc(fs.relTime(r.creationTime)) + '</div>' +
-                    '</div></div>';
+                return '<div class="fs-who"><span class="fs-av">' + fs.enc(fs.initials(r.reviewerName)) + '</span><div>' +
+                    '<div class="fs-rv-name"><b>' + fs.enc(r.reviewerName) + '</b>' + fs.stars(r.stars) +
+                    (r.isFlagged ? fs.pill(fs.l('Flagged'), 'red') : '') + '</div>' +
+                    '<div class="fs-rv-comment" title="' + fs.enc(r.comment || '') + '">' + fs.enc(r.comment || '—') + '</div></div></div>';
+            }
+        },
+        { title: '', data: null, render: function (v, t, r) { return '<span class="fs-dim">' + fs.enc(role(r)) + ':</span> <b class="fs-strong">' + fs.enc(r.targetName || '—') + '</b>'; } },
+        {
+            title: '', data: null, render: function (v, t, r) {
+                return '<span class="fs-dim">' + fs.enc(fs.ago(r.creationTime)) + '</span>';
             }
         },
         hidden('Reviewer', 'reviewerName', function (v) { return fs.enc(v); }),
         hidden('Rating', 'stars', function (v) { return String(v); }),
         hidden('Comment', 'comment', function (v) { return fs.enc(v || ''); }),
         hidden('Target', 'targetName', function (v, t, r) { return fs.enc(role(r) + ': ' + (v || '')); }),
-        hidden('Time', 'creationTime', function (v) { return fs.enc(v ? new Date(v).toLocaleString(abp.localization.currentCulture.name) : ''); }),
+        hidden('Time', 'creationTime', function (v) { return fs.enc(fs.dateTime(v)); }),
         hidden('Status', 'isFlagged', function (v) { return v ? fs.enc(fs.l('Flagged')) : ''; })
     ], [
         {
@@ -60,7 +57,7 @@ $(function () {
                     ['Rating', r.stars + ' / 5'],
                     [role(r), r.targetName],
                     ['Comment', r.comment],
-                    ['Time', r.creationTime ? new Date(r.creationTime).toLocaleString(abp.localization.currentCulture.name) : null],
+                    ['Time', fs.dateTime(r.creationTime)],
                     ['Status', r.isFlagged ? fs.l('Flagged') : null]
                 ]);
             }
@@ -77,6 +74,7 @@ $(function () {
             action: function (r) { service.unflag(r.id).then(fs.done(reload)); }
         }
     ], {
+        widths: [548, 226, 106, 204],
         sort: [
             { value: 'creationTime desc', text: 'Newest' },
             { value: 'creationTime asc', text: 'Oldest' },

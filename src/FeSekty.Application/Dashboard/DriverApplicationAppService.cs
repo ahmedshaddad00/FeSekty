@@ -32,15 +32,18 @@ public class DriverApplicationAppService : FeSektyAppService, IDriverApplication
     };
 
     private readonly IRepository<DriverApplication, Guid> _applications;
+    private readonly IRepository<RiderProfile, Guid> _riders;
     private readonly IdentityUserManager _userManager;
     private readonly DriverApplicationManager _manager;
 
     public DriverApplicationAppService(
         IRepository<DriverApplication, Guid> applications,
+        IRepository<RiderProfile, Guid> riders,
         IdentityUserManager userManager,
         DriverApplicationManager manager)
     {
         _applications = applications;
+        _riders = riders;
         _userManager = userManager;
         _manager = manager;
     }
@@ -114,6 +117,22 @@ public class DriverApplicationAppService : FeSektyAppService, IDriverApplication
         var application = await _applications.GetAsync(id);
         application.Reject(CurrentUser.GetId(), input.Reason, Clock.Now);
         await _applications.UpdateAsync(application);
+    }
+
+    [Authorize(FeSektyPermissions.DriverApplications.Review)]
+    [Authorize(FeSektyPermissions.Drivers.Manage)]
+    public async Task BanAsync(Guid id, ReasonInput input)
+    {
+        var application = await _applications.GetAsync(id);
+        application.Reject(CurrentUser.GetId(), input.Reason, Clock.Now);
+        await _applications.UpdateAsync(application);
+
+        var rider = await _riders.FirstOrDefaultAsync(x => x.UserId == application.UserId);
+        if (rider != null)
+        {
+            rider.Ban(input.Reason);
+            await _riders.UpdateAsync(rider);
+        }
     }
 
     private static DriverApplicationDto Map(DriverApplication application) => ToDto.Compile()(application);

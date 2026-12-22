@@ -25,10 +25,16 @@ public class RiderProfile : FullAuditedAggregateRoot<Guid>
         UserId = userId;
     }
 
-    public void Ban(string reason)
+    public void Ban(string reason) => Restrict(AccountStatus.Banned, reason);
+
+    public void Block(string reason) => Restrict(AccountStatus.Blocked, reason);
+
+    public void Suspend(string reason) => Restrict(AccountStatus.Suspended, reason);
+
+    private void Restrict(AccountStatus status, string reason)
     {
         BanReason = Check.NotNullOrWhiteSpace(reason, nameof(reason), DashboardConsts.MaxReasonLength);
-        Status = AccountStatus.Banned;
+        Status = status;
     }
 
     public void Activate()

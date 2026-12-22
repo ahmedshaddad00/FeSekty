@@ -26,7 +26,7 @@
 
         <div class="fs-login-card">
 <h1 class="fs-login-title">@L["EnterTheCode"]</h1>
-<p class="fs-login-sub">@L["EnterTheCodeSub"] <b dir="ltr">@Model.Email</b></p>
+<p class="fs-login-sub">@L["EnterTheCodeSub"]</p>
 @if (Model.Info != null)
 {
 <div class="alert alert-success fs-login-alert" role="status">@Model.Info</div>
@@ -41,12 +41,15 @@
         <input name="Digits" class="fs-code-box" inputmode="numeric" pattern="[0-9]" autocomplete="@(i == 0 ? "one-time-code" : "off")" aria-label="@L["DigitN", i + 1].Value" required />
     }
 </div>
+<div class="fs-resend">
+    @L["DidNotReceiveCode"]
+    <button type="submit" form="ResendForm" formnovalidate class="fs-link" data-fs-countdown="@FeSekty.Accounts.EmailCodeManager.ResendSeconds" data-fs-label="@L["ResendIn"].Value">@L["ResendCode"]</button>
+</div>
 <button type="submit" class="fs-login-btn">@L["Verify"]</button>
 </form>
-<form method="post" asp-page-handler="Resend" class="fs-resend">
-    <input type="hidden" asp-for="Email" />
-    <input type="hidden" asp-for="Purpose" name="purpose" />
-    <button type="submit" class="fs-link" data-fs-countdown="@FeSekty.Accounts.EmailCodeManager.ResendSeconds" data-fs-label="@L["ResendIn"].Value">@L["ResendCode"]</button>
+<form method="post" asp-page-handler="Resend" id="ResendForm">
+    <input type="hidden" asp-for="Email" id="ResendEmail" />
+    <input type="hidden" asp-for="Purpose" id="ResendPurpose" name="purpose" />
 </form>
 <div class="fs-login-register"><a href="~/Account/Login">@L["BackToSignIn"]</a></div>
         </div>

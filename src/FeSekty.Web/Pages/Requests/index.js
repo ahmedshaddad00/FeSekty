@@ -4,22 +4,18 @@ $(function () {
     var tones = { 0: 'amber', 1: 'green', 2: 'red', 3: 'grey' };
     var table, reload;
 
-    // Stable short number derived from the id, identical in the list and the dialog.
-    function shortId(id) {
-        // Sequential GUIDs share their trailing (time) bytes, so use the random leading hex digits.
-        return '#' + String(id || '').replace(/-/g, '').slice(0, 6).toUpperCase();
-    }
     function pct(part, total) { return total ? Math.round(part * 100 / total) : 0; }
     function route(r) { return fs.enc(r.pickupPoint) + ' &rarr; ' + fs.enc(r.destination); }
 
     fs.refreshStats = function () {
         service.getStats().then(function (s) {
+            ['total', 'pending', 'accepted', 'rejected'].forEach(function (k) { $('[data-count="' + k + '"]').text(s[k].toLocaleString()); });
             fs.statCards([
-                { label: 'TotalRequests', value: s.total, icon: 'bi bi-inbox', tone: 'green' },
-                { label: 'Enum:RideJoinRequestStatus.0', value: s.pending, sub: 'AwaitingDriver', icon: 'bi bi-hourglass-split', tone: 'amber' },
-                { label: 'Enum:RideJoinRequestStatus.1', value: s.accepted, icon: 'bi bi-check-circle', tone: 'green',
+                $.extend({ label: 'TotalRequests', value: s.total, icon: 'fi fi-file' }, fs.growth(s.totalGrowthPercent, 'GrowthVsYesterday')),
+                { label: 'Enum:RideJoinRequestStatus.0', value: s.pending, sub: 'AwaitingDriver', icon: 'fi fi-clock', amber: true },
+                { label: 'Enum:RideJoinRequestStatus.1', value: s.accepted, icon: 'fi fi-check-circle',
                     sub: abp.utils.formatString(fs.l('PercentOfRequests'), pct(s.accepted, s.total)) },
-                { label: 'Enum:RideJoinRequestStatus.2', value: s.rejected, icon: 'bi bi-x-circle', tone: 'red',
+                { label: 'Enum:RideJoinRequestStatus.2', value: s.rejected, icon: 'fi fi-x-circle',
                     sub: abp.utils.formatString(fs.l('PercentOfRequests'), pct(s.rejected, s.total)) }
             ]);
         });
@@ -27,11 +23,11 @@ $(function () {
     fs.refreshStats();
 
     table = fs.table('#RequestsTable', service.getList, [
-        { title: fs.l('Id'), data: 'id', render: function (v) { return '<b class="fs-id">' + fs.enc(shortId(v)) + '</b>'; } },
-        { title: fs.l('Rider'), data: 'riderName', render: function (v, t, r) { return fs.who(v, fs.l('Rider') + (r.riderEmail ? ' · ' + r.riderEmail : '')); } },
+        { title: fs.l('Id'), data: 'number', render: function (v) { return '<b class="fs-id">#' + fs.enc(v) + '</b>'; } },
+        { title: fs.l('Rider'), data: 'riderName', render: function (v, t, r) { return fs.who(v, r.riderEmail); } },
         { title: fs.l('Route'), data: 'pickupPoint', render: function (v, t, r) { return route(r); } },
-        { title: fs.l('Driver'), data: 'driverName', render: function (v) { return v ? fs.enc(v) : '<span class="fs-small">' + fs.enc(fs.l('Unassigned')) + '</span>'; } },
-        { title: fs.l('Time'), data: 'creationTime', render: function (v) { return fs.enc(fs.relTime(v)); } },
+        { title: fs.l('Driver'), data: 'driverName', render: function (v) { return v ? fs.enc(v) : '<span class="fs-dim">' + fs.enc(fs.l('Unassigned')) + '</span>'; } },
+        { title: fs.l('Time'), data: 'creationTime', render: function (v) { return '<span class="fs-dim">' + fs.enc(fs.ago(v)) + '</span>'; } },
         { title: fs.l('Status'), data: 'status', render: function (v) { return fs.pill(fs.l('Enum:RideJoinRequestStatus.' + v), tones[v]); } }
     ], [
         {
@@ -49,12 +45,17 @@ $(function () {
         {
             text: 'View',
             action: function (r) {
-                fs.details(shortId(r.id), [['Rider', r.riderName], ['Email', r.riderEmail], ['Driver', r.driverName || fs.l('Unassigned')],
-                    ['PickupPoint', r.pickupPoint], ['Destination', r.destination], ['Time', fs.relTime(r.creationTime)],
-                    ['DecidedAt', r.decidedAt ? fs.relTime(r.decidedAt) : ''], ['Status', fs.l('Enum:RideJoinRequestStatus.' + r.status)]]);
+                fs.details('#' + r.number, [['Rider', r.riderName], ['Email', r.riderEmail], ['Driver', r.driverName || fs.l('Unassigned')],
+                    ['PickupPoint', r.pickupPoint], ['Destination', r.destination], ['Time', fs.dateTime(r.creationTime)],
+                    ['DecidedAt', fs.dateTime(r.decidedAt)], ['Status', fs.l('Enum:RideJoinRequestStatus.' + r.status)]]);
             }
         }
     ], {
+        widths: [72, 205, 220, 138, 95, 138, 216],
+        filterFields: [
+            { name: 'from', label: 'DateFrom', type: 'date' },
+            { name: 'to', label: 'DateTo', type: 'date' }
+        ],
         sort: [
             { value: 'creationTime desc', text: 'SortNewest' },
             { value: 'creationTime asc', text: 'SortOldest' },

@@ -8,6 +8,7 @@ using FeSekty.Universities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using Volo.Abp;
 using Volo.Abp.Caching;
 using Volo.Abp.Domain.Repositories;
@@ -37,6 +38,7 @@ public class AccountCodeFlowManager : DomainService
     private readonly IDistributedCache<ResetTicketCacheItem> _tickets;
     private readonly IStringEncryptionService _encryption;
     private readonly IStringLocalizer<FeSektyResource> _l;
+    private readonly IOptions<IdentityOptions> _identityOptions;
 
     public AccountCodeFlowManager(
         EmailCodeManager codes,
@@ -47,7 +49,8 @@ public class AccountCodeFlowManager : DomainService
         IDistributedCache<PendingSignUpCacheItem> pending,
         IDistributedCache<ResetTicketCacheItem> tickets,
         IStringEncryptionService encryption,
-        IStringLocalizer<FeSektyResource> localizer)
+        IStringLocalizer<FeSektyResource> localizer,
+        IOptions<IdentityOptions> identityOptions)
     {
         _codes = codes;
         _userManager = userManager;
@@ -58,6 +61,7 @@ public class AccountCodeFlowManager : DomainService
         _tickets = tickets;
         _encryption = encryption;
         _l = localizer;
+        _identityOptions = identityOptions;
     }
 
     public async Task StartSignUpAsync(string fullName, string email, string phone, string password)
@@ -67,6 +71,8 @@ public class AccountCodeFlowManager : DomainService
         await EnsureNewEmailAsync(email);
 
         var user = new IdentityUser(GuidGenerator.Create(), email, email, CurrentTenant.Id);
+        // Loads the password rules from the settings; without it the framework defaults apply.
+        await _identityOptions.SetAsync();
         foreach (var validator in _userManager.PasswordValidators)
         {
             EnsureSucceeded(await validator.ValidateAsync(_userManager, user, password));
@@ -108,6 +114,7 @@ public class AccountCodeFlowManager : DomainService
         };
         user.SetPhoneNumber(pending.Phone, false);
         user.SetEmailConfirmed(true);
+        await _identityOptions.SetAsync();
         EnsureSucceeded(await _userManager.CreateAsync(user, _encryption.Decrypt(pending.EncryptedPassword)!));
 
         if (await _roleManager.FindByNameAsync(StudentRoleName) == null)
@@ -152,6 +159,8 @@ public class AccountCodeFlowManager : DomainService
         var item = await _tickets.GetAsync(ticket) ?? throw new UserFriendlyException(_l["ResetExpired"]);
         var user = await _userManager.FindByEmailAsync(item.Email) ?? throw new UserFriendlyException(_l["ResetExpired"]);
 
+        // Loads the password rules from the settings; without it the framework defaults apply.
+        await _identityOptions.SetAsync();
         var token = await _userManager.GeneratePasswordResetTokenAsync(user);
         EnsureSucceeded(await _userManager.ResetPasswordAsync(user, token, newPassword));
 

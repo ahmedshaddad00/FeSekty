@@ -197,6 +197,7 @@ public class FeSektyWebModule : AbpModule
                 bundle =>
                 {
                     bundle.AddFiles("/global-styles.css");
+                    bundle.AddFiles("/css/fs-icons.css");
                 }
             );
 
@@ -206,6 +207,7 @@ public class FeSektyWebModule : AbpModule
                 {
                     bundle.AddFiles("/global-scripts.js");
                     bundle.AddFiles("/dashboard-common.js");
+                    bundle.AddFiles("/js/fs-identity.js");
                     if (hostingEnvironment.IsDevelopment())
                     {
                         bundle.AddFiles("/dev-login-helper.js");

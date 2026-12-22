@@ -27,16 +27,16 @@
     </div>
     <div class="fs-noprint">
         <button type="button" id="ExportPdf" class="fs-btn text-nowrap">
-            <i class="bi bi-file-earmark-pdf me-1"></i>@L["ExportPdf"]
+            @L["ExportPdf"]
         </button>
     </div>
 </div>
 
 <div class="fs-stats fs-stats-3" id="Stats"></div>
 
-<div class="fs-card fs-panel mb-3">
+<div class="fs-card fs-panel fs-report-chart">
     <div class="fs-panel-head">
-        <h2><i class="bi bi-bar-chart-fill"></i> @L["Rides"]</h2>
+        <h2><i class="fi fi-bars"></i> <span id="ReportChartTitle">@L["RidesThisWeek"]</span></h2>
         <select class="fs-period-pill fs-noprint" id="ReportPeriod" aria-label="@L["Rides"].Value">
             <option value="week">@L["ThisWeek"]</option>
             <option value="month">@L["ThisMonth"]</option>
@@ -46,10 +46,16 @@
     <div class="fs-chart" id="ReportChart"></div>
 </div>
 
-<div class="fs-card fs-panel">
-    <div class="fs-panel-head"><h2>@L["TopDrivers"]</h2></div>
-    <table class="fs-table-plain">
-        <thead><tr><th>@L["Driver"]</th><th>@L["Rides"]</th><th>@L["Rating"]</th></tr></thead>
-        <tbody id="TopDriversBody"></tbody>
-    </table>
+<div class="fs-card fs-report-drivers">
+    <div class="fs-panel-head">
+        <h2><i class="fi fi-star-fill"></i> @L["TopDrivers"]</h2>
+        <a class="fs-view-all fs-noprint" href="@Url.Content("~/Drivers")">@L["ViewAll"] <i class="fi fi-arrow-right"></i></a>
+    </div>
+    <div class="fs-scroll">
+        <table class="fs-plain">
+            <colgroup><col style="width: 36.200%" /><col style="width: 14.700%" /><col style="width: 13.900%" /><col /></colgroup>
+            <thead><tr><th>@L["Driver"]</th><th>@L["Rides"]</th><th>@L["Rating"]</th><th>@L["Earnings"]</th></tr></thead>
+            <tbody id="TopDriversBody"></tbody>
+        </table>
+    </div>
 </div>

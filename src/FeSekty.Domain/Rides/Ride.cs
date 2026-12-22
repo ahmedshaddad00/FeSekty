@@ -10,6 +10,9 @@ namespace FeSekty.Rides;
 /// <summary>A ride a student driver offers to the university on one or more days.</summary>
 public class Ride : FullAuditedAggregateRoot<Guid>
 {
+    /// <summary>Short number shown to admins. Assigned by the database.</summary>
+    public int Number { get; private set; }
+
     public Guid DriverUserId { get; private set; }
     public Guid UniversityId { get; private set; }
     public Guid? RouteId { get; private set; }

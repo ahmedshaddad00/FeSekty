@@ -7,6 +7,9 @@ namespace FeSekty.Rides;
 /// <summary>A student's request to join a ride. The ride owner accepts or rejects it.</summary>
 public class RideJoinRequest : FullAuditedAggregateRoot<Guid>
 {
+    /// <summary>Short number shown to admins. Assigned by the database.</summary>
+    public int Number { get; private set; }
+
     public Guid RideId { get; private set; }
     public Guid RiderUserId { get; private set; }
     public RideJoinRequestStatus Status { get; private set; }

@@ -14,6 +14,15 @@
         <abp-modal-body>
             <input type="hidden" asp-for="Kind" />
             <input type="hidden" asp-for="Id" />
+            @if (Model.CanChooseStatus)
+            {
+                <div class="fs-choice" role="radiogroup" aria-label="@L["Action"].Value">
+                    @foreach (var (value, text) in new[] { (1, "Ban"), (3, "Suspend"), (2, "Block") })
+                    {
+                        <label><input type="radio" name="Status" value="@value" checked="@(value == 1)" /><span>@L[text]</span></label>
+                    }
+                </div>
+            }
             <abp-input asp-for="Input.Reason" />
         </abp-modal-body>
         <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>

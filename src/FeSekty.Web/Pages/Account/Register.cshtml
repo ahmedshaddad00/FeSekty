@@ -33,21 +33,21 @@
 <div asp-validation-summary="All" class="text-danger fs-login-errors"></div>
 <div class="fs-field">
     <label asp-for="Input.FullName">@L["FullName"]</label>
-    <input asp-for="Input.FullName" type="text" class="fs-input" autocomplete="name" />
+    <input asp-for="Input.FullName" type="text" class="fs-input" autocomplete="name" placeholder="@L["FullNamePlaceholder"].Value" />
 </div>
 <div class="fs-field">
-    <label asp-for="Input.Email">@L["UniversityEmail"]</label>
+    <label asp-for="Input.Email">@L["EmailAddress"]</label>
     <input asp-for="Input.Email" type="email" class="fs-input" autocomplete="email" placeholder="@L["UniversityEmailPlaceholder"].Value" />
 </div>
 <div class="fs-field">
-    <label asp-for="Input.Phone">@L["Phone"]</label>
+    <label asp-for="Input.Phone">@L["PhoneNumber"]</label>
     <input asp-for="Input.Phone" type="tel" class="fs-input" autocomplete="tel" placeholder="@L["PhonePlaceholder"].Value" />
 </div>
 <div class="fs-field">
     <label for="Password">@L["Password"]</label>
     <div class="fs-pass">
-        <input id="Password" name="Input.Password" type="password" class="fs-input" autocomplete="new-password" required />
-        <button type="button" class="fs-eye" data-fs-eye="Password" aria-label="@L["ShowPassword"].Value" aria-pressed="false"><i class="bi bi-eye"></i></button>
+        <input id="Password" name="Input.Password" type="password" class="fs-input" autocomplete="new-password" placeholder="@L["PasswordPlaceholder"].Value" required />
+        <button type="button" class="fs-eye" data-fs-eye="Password" aria-label="@L["ShowPassword"].Value" aria-pressed="false"><i class="fi fi-eye"></i></button>
     </div>
 </div>
 <button type="submit" class="fs-login-btn">@L["CreateAccount"]</button>
@@ -57,7 +57,7 @@ else
 {
 <div class="alert alert-warning mb-0">@L["SignUpDisabled"]</div>
 }
-<div class="fs-login-register"><a href="~/Account/Login">@L["BackToSignIn"]</a></div>
+<div class="fs-login-register">@L["AlreadyHaveAccount"] <a href="~/Account/Login">@L["LoginLink"]</a></div>
         </div>
     </main>
 </div>

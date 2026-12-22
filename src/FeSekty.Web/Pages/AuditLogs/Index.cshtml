@@ -15,13 +15,14 @@
     <abp-script src="/Pages/AuditLogs/index.js" />
 }
 
-<input type="search" class="fs-search" placeholder="@L["SearchAuditLog"].Value" aria-label="@L["SearchAuditLog"].Value" />
+<input type="search" class="fs-search" placeholder="@L["SearchPlaceholder"].Value" aria-label="@L["SearchAuditLog"].Value" />
 
 <div class="fs-head">
     <div>
         <h1>@L["Menu:AuditLog"]</h1>
         <div class="fs-sub">@L["AuditLogSub"]</div>
     </div>
+    <div id="AuditExport"></div>
 </div>
 
 <div class="fs-bar">
@@ -32,7 +33,6 @@
         <button type="button" class="fs-pill" data-status="changes">@L["AuditChanges"]</button>
         <button type="button" class="fs-pill" data-status="deletions">@L["AuditDeletions"]</button>
     </div>
-    <div class="fs-bar-end"></div>
 </div>
 
 <div class="fs-card fs-table-card">

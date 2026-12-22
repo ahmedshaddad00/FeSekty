@@ -4,42 +4,17 @@ $(function () {
     var currentUserId = abp.currentUser.id;
     var table, reload;
 
-    function statCard(label, value, sub) {
-        return '<div class="fs-card fs-stat"><div class="fs-stat-label">' + fs.enc(label) + '</div><div class="fs-stat-value">' +
-            fs.enc((value || 0).toLocaleString()) + '</div><div class="fs-stat-sub">' + fs.enc(sub) + '</div></div>';
-    }
+    function isSuper(r) { return (r.roles || []).indexOf('admin') >= 0; }
 
-    function ago(value) {
-        if (!value) {
-            return fs.l('Never');
-        }
-        var date = new Date(value);
-        var minutes = Math.floor((Date.now() - date.getTime()) / 60000);
-        if (minutes < 1) {
-            return fs.l('JustNow');
-        }
-        if (minutes < 60) {
-            return minutes + ' ' + fs.l('MinAgo');
-        }
-        var time = date.toLocaleTimeString(abp.localization.currentCulture.name, { hour: '2-digit', minute: '2-digit' });
-        var today = new Date();
-        today.setHours(0, 0, 0, 0);
-        if (date >= today) {
-            return fs.l('Today') + ' ' + time;
-        }
-        var yesterday = new Date(today.getTime() - 86400000);
-        if (date >= yesterday) {
-            return fs.l('Yesterday') + ' ' + time;
-        }
-        return new Date(value).toLocaleDateString(abp.localization.currentCulture.name, { day: '2-digit', month: 'short', year: 'numeric' });
-    }
+    function lastActive(value) { return value ? fs.ago(value) : fs.l('Never'); }
 
     fs.refreshStats = function () {
         service.getStats().then(function (s) {
-            $('#Stats').html(
-                statCard(fs.l('TotalAdmins'), s.totalAdmins, fs.l('AdminAccounts')) +
-                statCard(fs.l('ActiveNow'), s.activeNow, '● ' + fs.l('Online')) +
-                statCard(fs.l('Roles'), s.roles, (s.roleNames || []).join(', ')));
+            fs.statCards([
+                { label: 'TotalAdmins', value: s.totalAdmins, sub: s.superAdmins === 1 ? 'SuperAdminsCountOne' : abp.utils.formatString(fs.l('SuperAdminsCount'), s.superAdmins), icon: 'fi fi-shield' },
+                { label: 'ActiveNow', value: s.activeNow, sub: 'Online', live: true, icon: 'fi fi-live' },
+                { label: 'Roles', value: s.roles, sub: (s.roleNames || []).map(fs.roleName).join(', '), icon: 'fi fi-users' }
+            ]);
         });
     };
     fs.refreshStats();
@@ -50,13 +25,13 @@ $(function () {
             title: fs.l('Role'),
             data: 'roles',
             render: function (roles) {
-                return (roles || []).map(function (n) { return fs.pill(n, 'green'); }).join(' ');
+                return (roles || []).map(function (n) { return fs.pill(fs.roleName(n), n === 'admin' ? 'green' : 'grey'); }).join(' ');
             }
         },
         {
             title: fs.l('LastActive'),
             data: 'lastActive',
-            render: function (v) { return '<span title="' + fs.enc(v ? new Date(v).toLocaleString() : '') + '">' + fs.enc(ago(v)) + '</span>'; }
+            render: function (v) { return '<span title="' + fs.enc(fs.dateTime(v)) + '">' + fs.enc(lastActive(v)) + '</span>'; }
         },
         {
             title: fs.l('Status'),
@@ -71,24 +46,24 @@ $(function () {
                     ['UserName', r.userName],
                     ['Email', r.email],
                     ['Phone', r.phoneNumber],
-                    ['Roles', (r.roles || []).join(', ')],
-                    ['LastActive', ago(r.lastActive)],
+                    ['Roles', (r.roles || []).map(fs.roleName).join(', ')],
+                    ['LastActive', lastActive(r.lastActive)],
                     ['Status', r.isActive ? fs.l('Active') : fs.l('Inactive')],
-                    ['Joined', r.creationTime ? new Date(r.creationTime).toLocaleDateString() : '']
+                    ['Joined', fs.dateTime(r.creationTime)]
                 ]);
             }
         },
         {
             text: 'Remove',
             style: 'danger',
-            visible: function (r) { return canUpdate && r.id !== currentUserId; },
+            visible: function (r) { return canUpdate && r.id !== currentUserId && !isSuper(r); },
             action: function (r) {
                 fs.confirm(fs.l('RemoveAdminConfirm') + ' ' + r.name, function () {
                     service.remove(r.id).then(fs.done(reload));
                 });
             }
         }
-    ], { exportName: 'admins' });
+    ], { pageLength: 5, widths: [312, 180, 160, 240, 192] });
 
     reload = fs.reloader(table);
 });

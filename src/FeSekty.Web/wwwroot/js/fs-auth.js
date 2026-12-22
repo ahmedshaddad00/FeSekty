@@ -5,7 +5,7 @@
             var input = document.getElementById(btn.getAttribute('data-fs-eye'));
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            btn.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+            btn.querySelector('i').className = show ? 'fi fi-eye-off' : 'fi fi-eye';
             btn.setAttribute('aria-pressed', show ? 'true' : 'false');
         });
     });

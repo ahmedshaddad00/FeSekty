@@ -22,7 +22,7 @@
     <abp-script src="/Pages/Routes/index.js" />
 }
 
-<input type="search" class="fs-search" placeholder="@L["SearchRoutes"].Value" aria-label="@L["SearchRoutes"].Value" />
+<input type="search" class="fs-search" placeholder="@L["SearchPlaceholder"].Value" aria-label="@L["SearchRoutes"].Value" />
 
 <div class="fs-head">
     <div>
@@ -31,11 +31,11 @@
     </div>
     @if (await AuthorizationService.IsGrantedAsync(FeSektyPermissions.Routes.Create))
     {
-        <button type="button" id="NewRouteButton" class="fs-btn"><i class="bi bi-plus-lg"></i> @L["NewRoute"]</button>
+        <button type="button" id="NewRouteButton" class="fs-btn">@L["NewRoute"]</button>
     }
 </div>
 
-<div class="fs-stats" id="Stats"></div>
+<div class="fs-stats fs-stats-3" id="Stats"></div>
 
 <div class="fs-bar">
     <div class="fs-filters">

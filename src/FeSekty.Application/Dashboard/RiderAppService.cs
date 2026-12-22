@@ -41,6 +41,9 @@ public class RiderAppService : FeSektyAppService, IRiderAppService
         var newThisMonth = await AsyncExecuter.CountAsync(riders.Where(x => x.CreationTime >= monthStart));
         var before = total - newThisMonth;
 
+        var active = await AsyncExecuter.CountAsync(riders.Where(x => x.Status == AccountStatus.Active));
+        var newActiveToday = await AsyncExecuter.CountAsync(riders.Where(x => x.Status == AccountStatus.Active && x.CreationTime >= today));
+
         var signedInToday = from r in riders
             join u in users on r.UserId equals u.Id
             where u.LastSignInTime != null && u.LastSignInTime >= new DateTimeOffset(today)
@@ -55,6 +58,10 @@ public class RiderAppService : FeSektyAppService, IRiderAppService
             Total = total,
             TotalGrowthPercent = before > 0 ? (int)Math.Round(newThisMonth * 100.0 / before) : (newThisMonth > 0 ? 100 : 0),
             ActiveToday = await AsyncExecuter.CountAsync(signedInToday.Union(requestedToday).Distinct()),
+            Active = active,
+            ActiveGrowthPercent = GrowthMath.Percent(newActiveToday, active - newActiveToday),
+            Blocked = await AsyncExecuter.CountAsync(riders.Where(x => x.Status == AccountStatus.Blocked)),
+            Suspended = await AsyncExecuter.CountAsync(riders.Where(x => x.Status == AccountStatus.Suspended)),
             Banned = await AsyncExecuter.CountAsync(riders.Where(x => x.Status == AccountStatus.Banned)),
             PendingIdVerification = await AsyncExecuter.CountAsync(riders.Where(x => x.IdVerification == IdVerificationStatus.Pending))
         };
@@ -72,6 +79,24 @@ public class RiderAppService : FeSektyAppService, IRiderAppService
         if (input.IdVerification.HasValue)
         {
             query = query.Where(x => x.IdVerification == input.IdVerification);
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.University))
+        {
+            var university = input.University.Trim();
+            query = query.Where(x => x.University!.Contains(university));
+        }
+
+        if (input.From.HasValue)
+        {
+            var from = input.From.Value.Date;
+            query = query.Where(x => x.CreationTime >= from);
+        }
+
+        if (input.To.HasValue)
+        {
+            var before = input.To.Value.Date.AddDays(1);
+            query = query.Where(x => x.CreationTime < before);
         }
 
         if (!string.IsNullOrWhiteSpace(input.Filter))
@@ -101,6 +126,22 @@ public class RiderAppService : FeSektyAppService, IRiderAppService
     {
         var rider = await _riders.GetAsync(id);
         rider.Ban(input.Reason);
+        await _riders.UpdateAsync(rider);
+    }
+
+    [Authorize(FeSektyPermissions.Riders.Manage)]
+    public async Task BlockAsync(Guid id, ReasonInput input)
+    {
+        var rider = await _riders.GetAsync(id);
+        rider.Block(input.Reason);
+        await _riders.UpdateAsync(rider);
+    }
+
+    [Authorize(FeSektyPermissions.Riders.Manage)]
+    public async Task SuspendAsync(Guid id, ReasonInput input)
+    {
+        var rider = await _riders.GetAsync(id);
+        rider.Suspend(input.Reason);
         await _riders.UpdateAsync(rider);
     }
 

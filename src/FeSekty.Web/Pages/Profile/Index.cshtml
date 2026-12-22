@@ -25,22 +25,21 @@
 </div>
 
 <div class="fs-profile">
-    <div class="fs-card fs-set-card fs-photo-card">
-        <h2>@L["ProfilePhoto"]</h2>
+    <div class="fs-card fs-photo-card">
         <div class="fs-photo" id="ProfilePhoto"><span id="ProfileInitials"></span></div>
         <input type="file" id="PhotoInput" accept="image/jpeg,image/png" hidden />
-        <button type="button" class="fs-btn fs-btn-ghost" id="UploadPhotoButton">@L["UploadPhoto"]</button>
+        <button type="button" class="fs-pill fs-photo-btn" id="UploadPhotoButton">@L["UploadPhoto"]</button>
         <div class="fs-small">@L["PhotoHint"]</div>
     </div>
 
-    <div class="fs-card fs-set-card">
+    <div class="fs-card fs-set-card fs-info-card">
         <h2>@L["PersonalInformation"]</h2>
-        <div class="mb-3">
-            <label class="form-label" for="ProfileUserName">@L["UserName"]</label>
+        <div class="fs-info-field">
+            <label for="ProfileUserName">@L["UserName"]</label>
             <input type="text" class="form-control" id="ProfileUserName" readonly />
         </div>
-        <div class="mb-3">
-            <label class="form-label" for="ProfileEmail">@L["Email"]</label>
+        <div class="fs-info-field">
+            <label for="ProfileEmail">@L["Email"]</label>
             <input type="email" class="form-control" id="ProfileEmail" readonly />
         </div>
         <div class="fs-set-actions">

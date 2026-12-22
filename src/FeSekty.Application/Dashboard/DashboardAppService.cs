@@ -117,13 +117,13 @@ public class DashboardAppService : FeSektyAppService, IDashboardAppService
             Link = x.TargetUrl,
             Icon = x.Type switch
             {
-                NotificationType.DriverApplication => "bi bi-person-check",
-                NotificationType.Complaint => "bi bi-exclamation-circle",
-                NotificationType.RideCancelled => "bi bi-x-circle",
-                NotificationType.Review => "bi bi-star",
-                NotificationType.Route => "bi bi-geo-alt",
-                NotificationType.UserBanned => "bi bi-slash-circle",
-                _ => "bi bi-bell"
+                NotificationType.DriverApplication => "fi fi-car",
+                NotificationType.Complaint => "fi fi-chat",
+                NotificationType.RideCancelled => "fi fi-x-circle",
+                NotificationType.Review => "fi fi-star",
+                NotificationType.Route => "fi fi-pin",
+                NotificationType.UserBanned => "fi fi-ban",
+                _ => "fi fi-bell"
             }
         }).ToList();
 

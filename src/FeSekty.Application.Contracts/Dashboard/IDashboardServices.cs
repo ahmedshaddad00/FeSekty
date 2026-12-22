@@ -18,6 +18,8 @@ public interface IRiderAppService : IApplicationService
     Task<RiderStatsDto> GetStatsAsync();
     Task<RiderDto> GetAsync(Guid id);
     Task BanAsync(Guid id, ReasonInput input);
+    Task BlockAsync(Guid id, ReasonInput input);
+    Task SuspendAsync(Guid id, ReasonInput input);
     Task ActivateAsync(Guid id);
 }
 
@@ -27,6 +29,8 @@ public interface IDriverAppService : IApplicationService
     Task<DriverStatsDto> GetStatsAsync();
     Task<DriverDto> GetAsync(Guid id);
     Task BanAsync(Guid id, ReasonInput input);
+    Task BlockAsync(Guid id, ReasonInput input);
+    Task SuspendAsync(Guid id, ReasonInput input);
     Task ActivateAsync(Guid id);
 }
 
@@ -37,6 +41,9 @@ public interface IDriverApplicationAppService : IApplicationService
     Task<DriverApplicationDto> CreateAsync(CreateDriverApplicationDto input);
     Task ApproveAsync(Guid id);
     Task RejectAsync(Guid id, ReasonInput input);
+
+    /// <summary>Rejects the application and bans the applicant's account.</summary>
+    Task BanAsync(Guid id, ReasonInput input);
 }
 
 public interface IRideRouteAppService : IApplicationService

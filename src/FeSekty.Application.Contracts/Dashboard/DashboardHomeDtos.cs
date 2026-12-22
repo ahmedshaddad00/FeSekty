@@ -28,7 +28,7 @@ public class RecentActivityDto
     public string? Url { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? Subtitle { get; set; }
-    public string Icon { get; set; } = "bi bi-activity";
+    public string Icon { get; set; } = "fi fi-bell";
     public string? Link { get; set; }
 }
 
@@ -47,6 +47,9 @@ public class TopDriverDto
     public string? Name { get; set; }
     public string? LicenseNumber { get; set; }
     public int CompletedRides { get; set; }
+
+    /// <summary>Total trip cost of the completed rides in the period (EGP).</summary>
+    public decimal Earnings { get; set; }
     public double? Rating { get; set; }
 }
 

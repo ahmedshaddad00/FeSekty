@@ -36,10 +36,24 @@ public class RideAdminAppService : FeSektyAppService, IRideAdminAppService
             query = query.Where(x => x.Status == input.Status);
         }
 
+        if (input.From.HasValue)
+        {
+            var from = input.From.Value.Date;
+            query = query.Where(x => x.CreationTime >= from);
+        }
+
+        if (input.To.HasValue)
+        {
+            var before = input.To.Value.Date.AddDays(1);
+            query = query.Where(x => x.CreationTime < before);
+        }
+
         if (!string.IsNullOrWhiteSpace(input.Filter))
         {
             var f = input.Filter.Trim();
-            query = query.Where(x =>
+            // "#4587" or "4587" also finds the ride or request with that number.
+            var number = int.TryParse(f.TrimStart('#'), out var n) ? n : -1;
+            query = query.Where(x => x.Number == number ||
                 x.DriverName!.Contains(f) || x.DriverEmail!.Contains(f) ||
                 x.PickupPoint.Contains(f) || x.Destination.Contains(f));
         }
@@ -144,6 +158,7 @@ public class RideAdminAppService : FeSektyAppService, IRideAdminAppService
             select new RideAdminDto
             {
                 Id = r.Id,
+                Number = r.Number,
                 DriverUserId = r.DriverUserId,
                 DriverName = u == null ? null : u.Name != null && u.Name != "" ? u.Name + " " + u.Surname : u.UserName,
                 DriverEmail = u == null ? null : u.Email,

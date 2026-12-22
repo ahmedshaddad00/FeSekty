@@ -7,6 +7,9 @@ namespace FeSekty.Complaints;
 /// <summary>A complaint or SOS report raised by a user, handled by an admin.</summary>
 public class Complaint : FullAuditedAggregateRoot<Guid>
 {
+    /// <summary>Short number shown to admins. Assigned by the database.</summary>
+    public int Number { get; private set; }
+
     public Guid FromUserId { get; private set; }
     public Guid? AgainstUserId { get; private set; }
     public Guid? RideId { get; private set; }

@@ -15,7 +15,7 @@
     <abp-script src="/Pages/Drivers/index.js" />
 }
 
-<input type="search" class="fs-search" placeholder="@L["SearchDrivers"].Value" aria-label="@L["SearchDrivers"].Value" />
+<input type="search" class="fs-search" placeholder="@L["SearchPlaceholder"].Value" aria-label="@L["SearchDrivers"].Value" />
 
 <div class="fs-head">
     <div>
@@ -24,14 +24,15 @@
     </div>
 </div>
 
-<div class="fs-stats" id="Stats"></div>
+<div class="fs-stats fs-stats-3" id="Stats"></div>
 
 <div class="fs-bar">
     <div class="fs-filters">
         <button type="button" class="fs-pill on" data-status="">@L["All"]</button>
         <button type="button" class="fs-pill" data-status="on">@L["Enum:DriverAvailability.1"]</button>
         <button type="button" class="fs-pill" data-status="off">@L["Enum:DriverAvailability.0"]</button>
-        <button type="button" class="fs-pill" data-status="1">@L["Enum:AccountStatus.1"]</button>
+        <button type="button" class="fs-pill" data-status="pending">@L["Pending"] (<span data-count="pending">0</span>)</button>
+        <button type="button" class="fs-pill" data-status="3">@L["Enum:AccountStatus.3"]</button>
     </div>
     <div class="fs-bar-end"></div>
 </div>

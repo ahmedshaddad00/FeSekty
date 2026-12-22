@@ -19,7 +19,7 @@
     <abp-script src="/Pages/Reviews/index.js" />
 }
 
-<input type="search" class="fs-search" placeholder="@L["SearchReviews"].Value" aria-label="@L["SearchReviews"].Value" />
+<input type="search" class="fs-search" placeholder="@L["SearchPlaceholder"].Value" aria-label="@L["SearchReviews"].Value" />
 
 <div class="fs-head">
     <div>
@@ -28,17 +28,16 @@
     </div>
 </div>
 
-<div class="fs-stats" id="Stats"></div>
-
 <div class="fs-rv-summary" id="ReviewStats">
     <div class="fs-card fs-rv-avg">
         <div class="fs-stat-label">@L["AverageRating"]</div>
-        <div class="fs-rv-avg-value" id="AvgValue">-</div>
-        <div class="fs-rv-stars" id="AvgStars"></div>
-        <div class="fs-rv-from" id="AvgSub"></div>
+        <span class="fs-stat-icon"><i class="fi fi-star"></i></span>
+        <div class="fs-rv-avg-value" id="AvgValue">—</div>
+        <div id="AvgStars"></div>
+        <div class="fs-small" id="AvgSub"></div>
     </div>
     <div class="fs-card fs-rv-dist">
-        <div class="fs-rv-dist-title">@L["RatingDistribution"]</div>
+        <h2>@L["RatingDistribution"]</h2>
         <div id="Distribution"></div>
     </div>
 </div>
@@ -46,12 +45,12 @@
 <div class="fs-bar">
     <div class="fs-filters">
         <button type="button" class="fs-pill on" data-status="">@L["All"]</button>
-        <button type="button" class="fs-pill" data-status="driver">@L["Driver"]</button>
-        <button type="button" class="fs-pill" data-status="rider">@L["Rider"]</button>
         <button type="button" class="fs-pill" data-status="5">5 &#9733;</button>
         <button type="button" class="fs-pill" data-status="4">4 &#9733;</button>
         <button type="button" class="fs-pill" data-status="3">3 &#9733;</button>
         <button type="button" class="fs-pill" data-status="low">@L["TwoStarsAndBelow"]</button>
+        <button type="button" class="fs-pill" data-status="driver">@L["Driver"]</button>
+        <button type="button" class="fs-pill" data-status="rider">@L["Rider"]</button>
     </div>
     <div class="fs-bar-end"></div>
 </div>

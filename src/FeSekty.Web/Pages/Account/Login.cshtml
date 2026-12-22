@@ -26,7 +26,7 @@
                 var input = document.getElementById(btn.getAttribute('data-fs-eye'));
                 var show = input.type === 'password';
                 input.type = show ? 'text' : 'password';
-                btn.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+                btn.querySelector('i').className = show ? 'fi fi-eye-off' : 'fi fi-eye';
                 btn.setAttribute('aria-pressed', show ? 'true' : 'false');
             });
         });
@@ -40,7 +40,8 @@
         <img class="fs-login-logo" src="~/images/brand/logo-black.png" alt="FE SEKTY" />
 
         <div class="fs-login-card">
-            <h1 class="fs-login-title">@L["SignIn"]</h1>
+            <h1 class="fs-login-title">@L["WelcomeBack"]</h1>
+            <p class="fs-login-sub">@L["SignInSub"]</p>
 
             @if (Model.EnableLocalLogin)
             {
@@ -58,8 +59,8 @@
                     <div asp-validation-summary="ModelOnly" class="text-danger fs-login-errors"></div>
 
                     <div class="fs-field">
-                        <label asp-for="LoginInput.UserNameOrEmailAddress">@L["EmailOrUserName"]</label>
-                        <input asp-for="LoginInput.UserNameOrEmailAddress" class="fs-input" autocomplete="username" placeholder="@L["EmailOrUserNamePlaceholder"].Value" />
+                        <label asp-for="LoginInput.UserNameOrEmailAddress">@L["EmailAddress"]</label>
+                        <input asp-for="LoginInput.UserNameOrEmailAddress" class="fs-input" autocomplete="username" placeholder="@L["EmailPlaceholder"].Value" />
                         <span asp-validation-for="LoginInput.UserNameOrEmailAddress" class="text-danger"></span>
                     </div>
 
@@ -67,7 +68,7 @@
                         <label asp-for="LoginInput.Password">@L["Password"]</label>
                         <div class="fs-pass">
                             <input asp-for="LoginInput.Password" class="fs-input" autocomplete="current-password" placeholder="@L["PasswordPlaceholder"].Value" />
-                            <button type="button" class="fs-eye" data-fs-eye="LoginInput_Password" aria-label="@L["ShowPassword"].Value" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                            <button type="button" class="fs-eye" data-fs-eye="LoginInput_Password" aria-label="@L["ShowPassword"].Value" aria-pressed="false"><i class="fi fi-eye"></i></button>
                         </div>
                         <span asp-validation-for="LoginInput.Password" class="text-danger"></span>
                     </div>

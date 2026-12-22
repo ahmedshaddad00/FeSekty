@@ -8,10 +8,15 @@ public class RideListInput : PagedAndSortedResultRequestDto
 {
     public string? Filter { get; set; }
     public RideStatus? Status { get; set; }
+    public DateTime? From { get; set; }
+
+    /// <summary>Last day included.</summary>
+    public DateTime? To { get; set; }
 }
 
 public class RideAdminDto : EntityDto<Guid>
 {
+    public int Number { get; set; }
     public Guid DriverUserId { get; set; }
     public string? DriverName { get; set; }
     public string? DriverEmail { get; set; }
@@ -44,10 +49,15 @@ public class RideRequestListInput : PagedAndSortedResultRequestDto
 {
     public string? Filter { get; set; }
     public RideJoinRequestStatus? Status { get; set; }
+    public DateTime? From { get; set; }
+
+    /// <summary>Last day included.</summary>
+    public DateTime? To { get; set; }
 }
 
 public class RideRequestDto : EntityDto<Guid>
 {
+    public int Number { get; set; }
     public Guid RideId { get; set; }
     public Guid RiderUserId { get; set; }
     public string? RiderName { get; set; }
@@ -67,4 +77,7 @@ public class RideRequestStatsDto
     public int Accepted { get; set; }
     public int Rejected { get; set; }
     public int Cancelled { get; set; }
+
+    /// <summary>Growth of the total since yesterday, in percent.</summary>
+    public int TotalGrowthPercent { get; set; }
 }

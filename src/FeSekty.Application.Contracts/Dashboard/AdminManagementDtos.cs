@@ -24,6 +24,7 @@ public class AdminDto : EntityDto<Guid>
 public class AdminStatsDto
 {
     public int TotalAdmins { get; set; }
+    public int SuperAdmins { get; set; }
     public int ActiveNow { get; set; }
     public int Roles { get; set; }
     public List<string> RoleNames { get; set; } = new();

@@ -22,13 +22,19 @@ public class ChangeIdentityPasswordPolicySettingDefinitionProvider : SettingDefi
         var requireUppercase = context.GetOrNull(IdentitySettingNames.Password.RequireUppercase);
         if (requireUppercase != null)
         {
-            requireUppercase.DefaultValue = false.ToString();
+            requireUppercase.DefaultValue = true.ToString();
         }
 
         var requireDigit = context.GetOrNull(IdentitySettingNames.Password.RequireDigit);
         if (requireDigit != null)
         {
-            requireDigit.DefaultValue = false.ToString();
+            requireDigit.DefaultValue = true.ToString();
+        }
+
+        var requiredLength = context.GetOrNull(IdentitySettingNames.Password.RequiredLength);
+        if (requiredLength != null)
+        {
+            requiredLength.DefaultValue = "8";
         }
     }
 }

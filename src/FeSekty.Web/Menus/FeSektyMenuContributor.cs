@@ -22,53 +22,56 @@ public class FeSektyMenuContributor : IMenuContributor
         var l = context.GetLocalizer<FeSektyResource>();
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Home, l["Menu:Dashboard"], "~/Dashboard", icon: "bi bi-grid", order: 1));
+            new ApplicationMenuItem(FeSektyMenus.Home, l["Menu:Dashboard"], "~/Dashboard", icon: "fi fi-grid", order: 1));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Users, l["Menu:Users"], icon: "bi bi-people", order: 2)
-                .AddItem(new ApplicationMenuItem(FeSektyMenus.Riders, l["Menu:Riders"], "~/Riders", icon: "bi bi-person")
+            new ApplicationMenuItem(FeSektyMenus.Users, l["Menu:Users"], icon: "fi fi-users", order: 2)
+                .AddItem(new ApplicationMenuItem(FeSektyMenus.Riders, l["Menu:Riders"], "~/Riders", icon: "fi fi-user")
                     .RequirePermissions(FeSektyPermissions.Riders.Default))
-                .AddItem(new ApplicationMenuItem(FeSektyMenus.Drivers, l["Menu:Drivers"], "~/Drivers", icon: "fa fa-car")
+                .AddItem(new ApplicationMenuItem(FeSektyMenus.Drivers, l["Menu:Drivers"], "~/Drivers", icon: "fi fi-car")
                     .RequirePermissions(FeSektyPermissions.Drivers.Default))
-                .AddItem(new ApplicationMenuItem(FeSektyMenus.DriverApplications, l["Menu:DriverApplications"], "~/DriverApplications", icon: "bi bi-file-earmark-text")
+                .AddItem(new ApplicationMenuItem(FeSektyMenus.DriverApplications, l["Menu:DriverApplications"], "~/DriverApplications", icon: "fi fi-car")
                     .RequirePermissions(FeSektyPermissions.DriverApplications.Default)));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Requests, l["Menu:Requests"], "~/Requests", icon: "bi bi-inbox", order: 3)
+            new ApplicationMenuItem(FeSektyMenus.Requests, l["Menu:Requests"], "~/Requests", icon: "fi fi-file", order: 3)
                 .RequirePermissions(FeSektyPermissions.Requests.Default));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Complaints, l["Menu:Complaints"], "~/Complaints", icon: "bi bi-exclamation-octagon", order: 4)
+            new ApplicationMenuItem(FeSektyMenus.Complaints, l["Menu:Complaints"], "~/Complaints", icon: "fi fi-chat", order: 4)
                 .RequirePermissions(FeSektyPermissions.Complaints.Default));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Rides, l["Menu:Rides"], "~/Rides", icon: "fa fa-car-side", order: 5)
+            new ApplicationMenuItem(FeSektyMenus.Rides, l["Menu:Rides"], "~/Rides", icon: "fi fi-car", order: 5)
                 .RequirePermissions(FeSektyPermissions.Rides.Default));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Routes, l["Menu:Routes"], "~/Routes", icon: "bi bi-signpost-split", order: 6)
+            new ApplicationMenuItem(FeSektyMenus.Routes, l["Menu:Routes"], "~/Routes", icon: "fi fi-route", order: 6)
                 .RequirePermissions(FeSektyPermissions.Routes.Default));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Reports, l["Menu:Reports"], "~/Reports", icon: "bi bi-bar-chart", order: 7)
+            new ApplicationMenuItem(FeSektyMenus.Reports, l["Menu:Reports"], "~/Reports", icon: "fi fi-chart", order: 7)
                 .RequirePermissions(FeSektyPermissions.Reports));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Reviews, l["Menu:Reviews"], "~/Reviews", icon: "bi bi-star", order: 8)
+            new ApplicationMenuItem(FeSektyMenus.Reviews, l["Menu:Reviews"], "~/Reviews", icon: "fi fi-star", order: 8)
                 .RequirePermissions(FeSektyPermissions.Reviews.Default));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.AdminManagement, l["Menu:AdminManagement"], "~/AdminManagement", icon: "bi bi-shield-check", order: 9)
+            new ApplicationMenuItem(FeSektyMenus.AdminManagement, l["Menu:AdminManagement"], "~/AdminManagement", icon: "fi fi-shield", order: 9)
                 .RequirePermissions(IdentityPermissions.Users.Default));
 
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.AuditLogs, l["Menu:AuditLog"], "~/AuditLogs", icon: "bi bi-journal-text", order: 10)
+            new ApplicationMenuItem(FeSektyMenus.AuditLogs, l["Menu:AuditLog"], "~/AuditLogs", icon: "fi fi-list", order: 10)
                 .RequirePermissions(FeSektyPermissions.AuditLogs));
 
         // Notifications are reached from the top-bar bell, not the sidebar.
         context.Menu.AddItem(
-            new ApplicationMenuItem(FeSektyMenus.Settings, l["Menu:Settings"], "~/Settings", icon: "bi bi-sliders", order: 12)
+            new ApplicationMenuItem(FeSektyMenus.Settings, l["Menu:Settings"], "~/Settings", icon: "fi fi-gear", order: 12)
                 .RequirePermissions(FeSektyPermissions.Dashboard));
+
+        context.Menu.AddItem(
+            new ApplicationMenuItem(FeSektyMenus.LogOut, l["LogOut"], "~/Account/Logout", icon: "fi fi-logout", order: 13));
 
         // ABP administration pages (roles, setting management) stay reachable by URL and from the Settings page,
         // but are not shown in the sidebar.

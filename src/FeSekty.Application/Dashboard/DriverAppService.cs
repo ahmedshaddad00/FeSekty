@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FeSekty.Permissions;
@@ -52,6 +53,12 @@ public class DriverAppService : FeSektyAppService, IDriverAppService
 
     public async Task<PagedResultDto<DriverDto>> GetListAsync(DriverListInput input)
     {
+        if (input.PendingOnly)
+        {
+            var pending = await GetApplicantsAsync(input.Filter, input.SkipCount, input.MaxResultCount);
+            return new PagedResultDto<DriverDto>(pending.Total, pending.Items);
+        }
+
         var query = await CreateQueryAsync();
 
         if (input.Status.HasValue)
@@ -76,7 +83,56 @@ public class DriverAppService : FeSektyAppService, IDriverAppService
             .Skip(input.SkipCount)
             .Take(input.MaxResultCount));
 
+        // Without a status filter, applicants waiting for review follow the drivers.
+        if (!input.Status.HasValue && !input.Availability.HasValue)
+        {
+            var applicants = await GetApplicantsAsync(input.Filter,
+                Math.Max(0, input.SkipCount - total), input.MaxResultCount - items.Count);
+            items.AddRange(applicants.Items);
+            total += applicants.Total;
+        }
+
         return new PagedResultDto<DriverDto>(total, items);
+    }
+
+    private async Task<(int Total, List<DriverDto> Items)> GetApplicantsAsync(string? filter, int skip, int take)
+    {
+        var query = (await _applications.GetQueryableAsync()).Where(x => x.Status == DriverApplicationStatus.Pending);
+
+        if (!string.IsNullOrWhiteSpace(filter))
+        {
+            var f = filter.Trim();
+            query = query.Where(x =>
+                x.FullName.Contains(f) || x.UniversityEmail.Contains(f) || x.PlateNumber.Contains(f) || x.LicenseNumber.Contains(f));
+        }
+
+        var total = await AsyncExecuter.CountAsync(query);
+        if (take <= 0)
+        {
+            return (total, new List<DriverDto>());
+        }
+
+        var items = await AsyncExecuter.ToListAsync(query
+            .OrderByDescending(x => x.CreationTime)
+            .Skip(skip)
+            .Take(take)
+            .Select(x => new DriverDto
+            {
+                Id = x.Id,
+                IsApplicant = true,
+                Name = x.FullName,
+                Email = x.UniversityEmail,
+                Phone = x.Phone,
+                University = x.University,
+                LicenseNumber = x.LicenseNumber,
+                VehicleModel = x.VehicleModel,
+                PlateNumber = x.PlateNumber,
+                Seats = x.Seats,
+                CreationTime = x.CreationTime,
+                HasLicenseFile = x.LicenseFile != null && x.LicenseFile != "",
+                HasCarPhoto = x.CarPhotoFile != null && x.CarPhotoFile != ""
+            }));
+        return (total, items);
     }
 
     public async Task<DriverDto> GetAsync(Guid id)
@@ -91,6 +147,22 @@ public class DriverAppService : FeSektyAppService, IDriverAppService
     {
         var driver = await _drivers.GetAsync(id);
         driver.Ban(input.Reason);
+        await _drivers.UpdateAsync(driver);
+    }
+
+    [Authorize(FeSektyPermissions.Drivers.Manage)]
+    public async Task BlockAsync(Guid id, ReasonInput input)
+    {
+        var driver = await _drivers.GetAsync(id);
+        driver.Block(input.Reason);
+        await _drivers.UpdateAsync(driver);
+    }
+
+    [Authorize(FeSektyPermissions.Drivers.Manage)]
+    public async Task SuspendAsync(Guid id, ReasonInput input)
+    {
+        var driver = await _drivers.GetAsync(id);
+        driver.Suspend(input.Reason);
         await _drivers.UpdateAsync(driver);
     }
 

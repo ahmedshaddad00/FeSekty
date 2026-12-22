@@ -105,7 +105,7 @@ public class RideAppService : MobileAppService, IRideAppService
                 _ => "Add your car details before publishing a ride."
             });
         }
-        if (driver.Status == AccountStatus.Banned)
+        if (driver.Status != AccountStatus.Active)
         {
             throw new UserFriendlyException("Your driver account is suspended.");
         }

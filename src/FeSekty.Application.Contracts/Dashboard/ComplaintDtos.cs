@@ -13,6 +13,7 @@ public class ComplaintListInput : PagedAndSortedResultRequestDto
 
 public class ComplaintDto : EntityDto<Guid>
 {
+    public int Number { get; set; }
     public string? FromName { get; set; }
     public string? FromRole { get; set; }
     public string? AgainstName { get; set; }

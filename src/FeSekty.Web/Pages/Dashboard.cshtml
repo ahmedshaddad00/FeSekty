@@ -4,6 +4,9 @@
 @using Volo.Abp.AspNetCore.Mvc.UI.Layout
 @using Microsoft.AspNetCore.Mvc.Localization
 @using FeSekty.Localization
+@using FeSekty.Permissions
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
 @inject IPageLayout PageLayout
 @inject IHtmlLocalizer<FeSektyResource> L
 @{
@@ -32,10 +35,10 @@
     var s = Model.Summary;
     var attention = new[]
     {
-        (Label: "DriversAwaitingApproval", Count: s.PendingApplications, Url: "~/DriverApplications?status=0"),
-        (Label: "OpenComplaints", Count: s.OpenComplaints, Url: "~/Complaints?status=0"),
-        (Label: "PendingRequests", Count: s.PendingRequests, Url: "~/Requests?status=0"),
-        (Label: "BannedRiders", Count: s.BannedRiders, Url: "~/Riders?status=1")
+        (Text: L["ApprovalsAwaitingReview", s.PendingApplications.ToString("N0")], Url: "~/DriverApplications?status=0", Permission: FeSektyPermissions.DriverApplications.Default),
+        (Text: L["OpenComplaintsCount", s.OpenComplaints.ToString("N0")], Url: "~/Complaints?status=0", Permission: FeSektyPermissions.Complaints.Default),
+        (Text: L["PendingRequestsCount", s.PendingRequests.ToString("N0")], Url: "~/Requests?status=0", Permission: FeSektyPermissions.Requests.Default),
+        (Text: L["BannedRidersCount", s.BannedRiders.ToString("N0")], Url: "~/Riders?status=1", Permission: FeSektyPermissions.Riders.Default)
     };
 
     <div class="fs-stats fs-stats-5" id="Stats"></div>
@@ -43,7 +46,7 @@
     <div class="fs-grid-main">
         <div class="fs-card fs-panel">
             <div class="fs-panel-head">
-                <h2>@L["RidesOverview"]</h2>
+                <h2><i class="fi fi-bars"></i> @L["RidesOverview"]</h2>
                 <select class="fs-period-pill" id="ChartPeriod" aria-label="@L["RidesOverview"].Value">
                     <option value="week">@L["ThisWeek"]</option>
                     <option value="month">@L["ThisMonth"]</option>
@@ -53,31 +56,33 @@
             <div class="fs-chart" id="RidesChart"></div>
         </div>
 
-        <div class="fs-card fs-panel fs-attention">
-            <div class="fs-panel-head"><h2><i class="bi bi-exclamation-triangle-fill"></i> @L["NeedsAttention"]</h2></div>
-            <ul class="fs-attn-list">
+        <div class="fs-card fs-panel">
+            <div class="fs-panel-head"><h2><i class="fi fi-clock"></i> @L["RecentActivity"]</h2></div>
+            <ul class="fs-activity" id="RecentActivity"></ul>
+        </div>
+
+        <div class="fs-card fs-panel fs-top-routes">
+            <div class="fs-panel-head">
+                <h2><i class="fi fi-star-fill"></i> @L["TopPerformingRoutes"]</h2>
+                @if (await AuthorizationService.IsGrantedAsync(FeSektyPermissions.Routes.Default))
+                {
+                    <a class="fs-view-all" href="@Url.Content("~/Routes")">@L["ViewAll"] <i class="fi fi-arrow-right"></i></a>
+                }
+            </div>
+            <ul class="fs-routes" id="TopRoutes"></ul>
+        </div>
+
+        <div class="fs-card fs-panel fs-amber fs-attention">
+            <div class="fs-panel-head"><h2><i class="fi fi-warning"></i> @L["NeedsAttention"]</h2></div>
+            <ul>
                 @foreach (var a in attention)
                 {
-                    <li>
-                        <a href="@Url.Content(a.Url)"><span class="fs-dot"></span><b>@a.Count.ToString("N0")</b> @L[a.Label]</a>
-                    </li>
+                    if (await AuthorizationService.IsGrantedAsync(a.Permission))
+                    {
+                        <li><a href="@Url.Content(a.Url)">@a.Text</a></li>
+                    }
                 }
             </ul>
-        </div>
-    </div>
-
-    <div class="fs-grid-3">
-        <div class="fs-card fs-panel">
-            <div class="fs-panel-head"><h2>@L["RecentActivity"]</h2><a class="fs-view-all" href="@Url.Content("~/Notifications")">@L["ViewAll"] →</a></div>
-            <ul class="fs-list" id="RecentActivity"><li class="fs-empty">…</li></ul>
-        </div>
-        <div class="fs-card fs-panel">
-            <div class="fs-panel-head"><h2>@L["TopRoutes"]</h2><a class="fs-view-all" href="@Url.Content("~/Routes")">@L["ViewAll"] →</a></div>
-            <ul class="fs-list" id="TopRoutes"><li class="fs-empty">…</li></ul>
-        </div>
-        <div class="fs-card fs-panel">
-            <div class="fs-panel-head"><h2>@L["TopDrivers"]</h2><a class="fs-view-all" href="@Url.Content("~/Drivers")">@L["ViewAll"] →</a></div>
-            <ul class="fs-list" id="TopDrivers"><li class="fs-empty">…</li></ul>
         </div>
     </div>
 }

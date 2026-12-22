@@ -76,6 +76,11 @@ public class DriverCarAppService : MobileAppService, IDriverCarAppService
             throw new UserFriendlyException("Upload the license and the car photo again.");
         }
 
+        if (await _riders.AnyAsync(r => r.UserId == me && r.Status != AccountStatus.Active))
+        {
+            throw new UserFriendlyException("Your account is suspended.");
+        }
+
         var application = await LatestApplicationAsync(me);
         if (application == null || application.Status != DriverApplicationStatus.Pending)
         {

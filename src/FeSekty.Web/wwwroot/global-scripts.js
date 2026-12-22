@@ -17,10 +17,6 @@
         return div.innerHTML.replace(/"/g, '&quot;');
     }
 
-    function initials(name) {
-        return (name || '?').trim().split(/\s+/).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase();
-    }
-
     function sidebar() {
         var html =
             '<a href="' + abp.appPath + 'Dashboard" class="fs-brand">' +
@@ -39,9 +35,17 @@
             }
         });
 
-        var settings = document.getElementById('MenuItem_FeSekty_Settings');
-        if (settings && settings.closest('li')) {
-            settings.closest('li').classList.add('fs-nav-divider');
+        // The theme renders the menu twice (desktop and mobile), so ids repeat.
+        document.querySelectorAll('[id="MenuItem_FeSekty_Settings"]').forEach(function (settings) {
+            var li = settings.closest('li');
+            if (li) {
+                li.classList.add('fs-nav-divider');
+            }
+        });
+
+        // The users and roles pages belong to Admin Management.
+        if (/^\/identity\//i.test('/' + location.pathname.slice(abp.appPath.length))) {
+            document.querySelectorAll('[id="MenuItem_FeSekty_AdminManagement"]').forEach(function (a) { a.classList.add('selected'); });
         }
 
         var nav = document.querySelector('#lpx-sidebar .lpx-nav');
@@ -66,10 +70,30 @@
 
     function renderStatus(box) {
         var active = status() === 'Active';
-        box.querySelector('.fs-user-status').textContent = active ? t('StatusActive', 'Active') : t('StatusOffline', 'Offline');
+        box.querySelector('.fs-user-btn').title = box.dataset.name + ' · ' + (active ? t('StatusActive', 'Active') : t('StatusOffline', 'Offline'));
         box.classList.toggle('is-active', active);
-        box.querySelector('[data-fs-toggle-status] span').textContent =
+        box.querySelector('[data-fs-toggle-status]').textContent =
             active ? t('SetAsOffline', 'Set as Offline') : t('SetAsActive', 'Set as Active');
+    }
+
+    // Every page has the search box. Pages without their own list search open the first list the user may see.
+    function globalSearch() {
+        var targets = [['Riders', 'FeSekty.Riders'], ['Drivers', 'FeSekty.Drivers'], ['Rides', 'FeSekty.Rides']]
+            .filter(function (x) { return abp.auth && abp.auth.isGranted(x[1]); });
+        if (!targets.length) {
+            return null;
+        }
+        var input = document.createElement('input');
+        input.type = 'search';
+        input.className = 'fs-search';
+        input.placeholder = t('SearchPlaceholder', 'Search...');
+        input.setAttribute('aria-label', input.placeholder);
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && input.value.trim()) {
+                window.location.href = abp.appPath + targets[0][0] + '?filter=' + encodeURIComponent(input.value.trim());
+            }
+        });
+        return input;
     }
 
     function topbar() {
@@ -93,6 +117,11 @@
         var search = document.querySelector('.lpx-content .fs-search, .lpx-topbar > .fs-search');
         if (search) {
             tools.appendChild(search);
+        } else if (abp.currentUser && abp.currentUser.isAuthenticated) {
+            var global = globalSearch();
+            if (global) {
+                tools.appendChild(global);
+            }
         }
 
         if (!abp.currentUser || !abp.currentUser.isAuthenticated) {
@@ -108,21 +137,23 @@
         bell.href = abp.appPath + 'Notifications';
         bell.title = t('Menu:Notifications', 'Notifications');
         bell.setAttribute('aria-label', bell.title);
-        bell.innerHTML = '<i class="bi bi-bell"></i><span class="fs-bell-dot" hidden></span>';
-        tools.appendChild(bell);
+        bell.innerHTML = '<i class="fi fi-bell"></i><span class="fs-bell-dot" hidden></span>';
+        if (abp.auth.isGranted('FeSekty.Notifications')) {
+            tools.appendChild(bell);
+        }
 
         var box = document.createElement('div');
         box.className = 'fs-user';
+        box.dataset.name = name;
         box.innerHTML =
-            '<button type="button" class="fs-user-btn" aria-haspopup="true" aria-expanded="false">' +
-            '<span class="fs-user-av">' + esc(initials(name)) + '</span>' +
-            '<span class="fs-user-status"></span>' +
+            '<button type="button" class="fs-user-btn" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(name) + '">' +
+            '<span class="fs-user-av"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+            '<circle cx="18" cy="13" r="5.5"/><path d="M7 33c0-7 5-10.500 11-10.500S29 26 29 33"/></svg></span>' +
             '</button>' +
             '<div class="fs-user-menu" role="menu">' +
-            '<div class="fs-user-name">' + esc(name) + '</div>' +
-            '<button type="button" role="menuitem" data-fs-toggle-status><i class="bi bi-circle-fill"></i><span></span></button>' +
-            '<a role="menuitem" href="' + abp.appPath + 'Profile"><i class="bi bi-person"></i><span>' + esc(t('EditProfile', 'Edit Profile')) + '</span></a>' +
-            '<a role="menuitem" class="fs-danger" href="' + abp.appPath + 'Account/Logout"><i class="bi bi-box-arrow-right"></i><span>' + esc(t('LogOut', 'Log Out')) + '</span></a>' +
+            '<button type="button" role="menuitem" data-fs-toggle-status></button>' +
+            '<a role="menuitem" href="' + abp.appPath + 'Profile">' + esc(t('EditProfile', 'Edit Profile')) + '</a>' +
+            '<a role="menuitem" href="' + abp.appPath + 'Account/Logout">' + esc(t('LogOut', 'Log Out')) + '</a>' +
             '</div>';
         tools.appendChild(box);
         content.insertBefore(tools, content.firstChild);
@@ -166,11 +197,9 @@
                     localStorage.setItem(STATUS_KEY, me.isActive ? 'Active' : 'Offline');
                     renderStatus(box);
                 }
-                if (me.initials && !me.hasPhoto) {
-                    box.querySelector('.fs-user-av').textContent = me.initials;
-                }
                 if (me.name) {
-                    box.querySelector('.fs-user-name').textContent = me.name;
+                    box.dataset.name = me.name;
+                    renderStatus(box);
                 }
                 if (me.hasPhoto) {
                     var av = box.querySelector('.fs-user-av');

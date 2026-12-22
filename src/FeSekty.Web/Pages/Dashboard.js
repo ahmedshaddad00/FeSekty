@@ -5,16 +5,16 @@ $(function () {
     var service = feSekty.dashboard.dashboard;
 
     service.getSummary().then(function (s) {
-        var users = fsCharts.growth(s.newUsersThisMonth, s.newUsersLastMonth);
-        var drivers = fsCharts.growth(s.newActiveDriversThisMonth, s.newActiveDriversLastMonth);
-        var rides = fsCharts.growth(s.ridesThisMonth, s.ridesLastMonth);
-        var routes = fsCharts.growth(s.newActiveRoutesThisMonth, s.newActiveRoutesLastMonth);
+        var card = function (label, value, now, before, icon, page) {
+            var g = fsCharts.growth(now, before);
+            return { label: label, value: value, sub: g.text, trend: g.trend, icon: icon, href: abp.appPath + page };
+        };
         fs.statCards([
-            { label: 'TotalUsers', value: s.totalUsers, sub: users.text, trend: users.trend, icon: 'bi bi-people', href: abp.appPath + 'Riders' },
-            { label: 'ActiveDrivers', value: s.activeDrivers, sub: drivers.text, trend: drivers.trend, icon: 'bi bi-person-badge', href: abp.appPath + 'Drivers' },
-            { label: 'RidesThisMonth', value: s.ridesThisMonth, sub: rides.text, trend: rides.trend, icon: 'fa fa-car', href: abp.appPath + 'Rides' },
-            { label: 'ActiveRoutes', value: s.activeRoutes, sub: routes.text, trend: routes.trend, icon: 'bi bi-signpost-split', href: abp.appPath + 'Routes' },
-            { label: 'PendingApprovals', value: s.pendingApplications, sub: 'ReviewNow', icon: 'bi bi-hourglass-split', amber: true, tone: 'amber', href: abp.appPath + 'DriverApplications?status=0' }
+            card('TotalUsers', s.totalUsers, s.newUsersThisMonth, s.newUsersLastMonth, 'fi fi-users', 'Riders'),
+            card('ActiveDrivers', s.activeDrivers, s.newActiveDriversThisMonth, s.newActiveDriversLastMonth, 'fi fi-car', 'Drivers'),
+            card('TotalRides', s.rides, s.ridesThisMonth, s.ridesLastMonth, 'fi fi-route', 'Rides'),
+            card('ActiveRoutes', s.activeRoutes, s.newActiveRoutesThisMonth, s.newActiveRoutesLastMonth, 'fi fi-pin', 'Routes'),
+            { label: 'PendingApprovals', value: s.pendingApplications, sub: 'ReviewNow', icon: 'fi fi-clock', amber: true, href: abp.appPath + 'DriverApplications?status=0' }
         ]);
     });
 
@@ -31,27 +31,22 @@ $(function () {
         $(selector).html(items.length
             ? items.map(render).join('')
             : '<li class="fs-empty">' + fs.enc(fs.l('NoRecords')) + '</li>');
+        fs.bidi(selector);
     }
 
     service.getHome().then(function (home) {
-        fill('#RecentActivity', home.recentActivity.filter(function (a) { return a.title; }), function (a) {
-            var body = '<span class="fs-act-icon"><i class="' + fs.enc(a.icon) + '"></i></span>' +
-                '<div class="fs-grow"><div class="fs-title">' + fs.enc(a.title) + '</div>' +
-                (a.subtitle ? '<div class="fs-meta">' + fs.enc(a.subtitle) + '</div>' : '') + '</div>' +
-                '<span class="fs-meta text-nowrap">' + fs.enc(fs.relTime(a.time)) + '</span>';
-            return '<li>' + (a.link ? '<a class="fs-row-link" href="' + fs.enc(a.link) + '">' + body + '</a>' : body) + '</li>';
+        fill('#RecentActivity', home.recentActivity, function (a) {
+            var link = a.link && fs.allowed(fs.route(a.link));
+            var tag = link ? 'a' : 'div';
+            return '<li><' + tag + (link ? ' href="' + fs.enc(link) + '"' : '') + ' class="fs-activity-row"><span class="fs-round"><i class="' + fs.enc(a.icon) + '"></i></span>' +
+                '<span class="fs-grow"><b>' + fs.enc(a.title) + '</b><span>' + fs.enc(a.subtitle) + '</span></span>' +
+                '<time>' + fs.enc(fs.ago(a.time)) + '</time></' + tag + '></li>';
         });
-        fill('#TopRoutes', home.topRoutes, function (r) {
+        fill('#TopRoutes', home.topRoutes.slice(0, 3), function (r) {
             var g = fsCharts.growth(r.ridesThisMonth, r.ridesLastMonth);
-            return '<li><span class="fs-pin"><i class="bi bi-geo-alt-fill"></i></span>' +
-                '<div class="fs-grow"><div class="fs-title">' + fs.enc(r.name) + '</div>' +
-                '<div class="fs-meta">' + fs.enc(abp.utils.formatString(fs.l('RidesCount'), r.rides.toLocaleString())) + '</div></div>' +
-                '<span class="fs-trend-pill fs-trend-' + g.trend + '">' + fs.enc(g.text.split(' ')[0]) + '</span></li>';
-        });
-        fill('#TopDrivers', home.topDrivers, function (d) {
-            return '<li><div class="fs-grow"><div class="fs-title">' + fs.enc(d.name || '-') + '</div>' +
-                '<div class="fs-meta"><span class="fs-star">★</span> ' + (d.rating != null ? Number(d.rating).toFixed(1) : '-') + '</div></div>' +
-                '<span class="fs-meta text-nowrap">' + fs.enc(abp.utils.formatString(fs.l('RidesCount'), d.completedRides.toLocaleString())) + '</span></li>';
+            return '<li><span class="fs-round"><i class="fi fi-pin"></i></span><b title="' + fs.enc(r.name) + '">' + fs.enc(r.name) + '</b>' +
+                '<span>' + fs.enc(abp.utils.formatString(fs.l('RidesCount'), r.rides.toLocaleString())) + '</span>' +
+                '<em class="fs-trend fs-trend-' + g.trend + '">' + (g.trend === 'down' ? '↓ ' : '↑ ') + fs.enc(Math.abs(parseFloat(g.text))) + '%</em></li>';
         });
     });
 });

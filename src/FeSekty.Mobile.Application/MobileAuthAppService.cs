@@ -6,9 +6,11 @@ using System.Threading.Tasks;
 using FeSekty.Dashboard;
 using FeSekty.Universities;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Volo.Abp;
 using Volo.Abp.Caching;
 using Volo.Abp.Domain.Repositories;
@@ -33,6 +35,7 @@ public class MobileAuthAppService : MobileAppService, IMobileAuthAppService
     private readonly IDistributedCache<PasswordResetCodeCacheItem> _resetCodes;
     private readonly IEmailSender _emailSender;
     private readonly IConfiguration _configuration;
+    private readonly IOptions<IdentityOptions> _identityOptions;
 
     public MobileAuthAppService(
         IdentityUserManager userManager,
@@ -41,7 +44,8 @@ public class MobileAuthAppService : MobileAppService, IMobileAuthAppService
         IRepository<University, Guid> universities,
         IDistributedCache<PasswordResetCodeCacheItem> resetCodes,
         IEmailSender emailSender,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IOptions<IdentityOptions> identityOptions)
     {
         _userManager = userManager;
         _roleManager = roleManager;
@@ -50,6 +54,7 @@ public class MobileAuthAppService : MobileAppService, IMobileAuthAppService
         _resetCodes = resetCodes;
         _emailSender = emailSender;
         _configuration = configuration;
+        _identityOptions = identityOptions;
     }
 
     public async Task<MobileUserDto> RegisterAsync(MobileRegisterInput input)
@@ -71,6 +76,8 @@ public class MobileAuthAppService : MobileAppService, IMobileAuthAppService
         };
         var phone = "+20" + input.Phone;
         user.SetPhoneNumber(phone, false);
+        // Loads the password rules from the settings; without it the framework defaults apply.
+        await _identityOptions.SetAsync();
         EnsureSucceeded(await _userManager.CreateAsync(user, input.Password));
 
         if (await _roleManager.FindByNameAsync(MobileConsts.EndUserRoleName) == null)
@@ -138,6 +145,8 @@ public class MobileAuthAppService : MobileAppService, IMobileAuthAppService
         await CheckCodeAsync(email, input.Code);
 
         var user = await _userManager.FindByEmailAsync(email) ?? throw new UserFriendlyException(WrongCodeMessage);
+        // Loads the password rules from the settings; without it the framework defaults apply.
+        await _identityOptions.SetAsync();
         var token = await _userManager.GeneratePasswordResetTokenAsync(user);
         EnsureSucceeded(await _userManager.ResetPasswordAsync(user, token, input.NewPassword));
 

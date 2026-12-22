@@ -9,15 +9,11 @@
     PageLayout.Content.Title = L["Menu:Rides"].Value;
 }
 
-@section styles {
-    <abp-style src="/css/requests-rides.css" />
-}
-
 @section scripts {
     <abp-script src="/Pages/Rides/index.js" />
 }
 
-<input type="search" class="fs-search" placeholder="@L["SearchRidesPlaceholder"].Value" aria-label="@L["SearchRidesPlaceholder"].Value" />
+<input type="search" class="fs-search" placeholder="@L["SearchPlaceholder"].Value" aria-label="@L["SearchRidesPlaceholder"].Value" />
 
 <div class="fs-head">
     <div>
@@ -31,10 +27,10 @@
 <div class="fs-bar">
     <div class="fs-filters">
         <button type="button" class="fs-pill on" data-status="">@L["All"]</button>
-        <button type="button" class="fs-pill" data-status="0">@L["Enum:RideStatus.0"]</button>
         <button type="button" class="fs-pill" data-status="2">@L["Enum:RideStatus.2"]</button>
         <button type="button" class="fs-pill" data-status="3">@L["Enum:RideStatus.3"]</button>
         <button type="button" class="fs-pill" data-status="1">@L["Enum:RideStatus.1"]</button>
+        <button type="button" class="fs-pill" data-status="0">@L["Enum:RideStatus.0"]</button>
     </div>
     <div class="fs-bar-end"></div>
 </div>

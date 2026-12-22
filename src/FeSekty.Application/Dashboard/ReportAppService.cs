@@ -37,7 +37,7 @@ public class ReportAppService : FeSektyAppService, IReportAppService
         var rideQuery = await _rides.GetQueryableAsync();
         var rides = await AsyncExecuter.ToListAsync(rideQuery
             .Where(x => x.CreationTime >= previousStart)
-            .Select(x => new { x.CreationTime, x.Status, x.DriverUserId }));
+            .Select(x => new { x.CreationTime, x.Status, x.DriverUserId, x.TotalTripCost }));
         var previous = rides.Where(x => x.CreationTime < start).ToList();
         rides = rides.Where(x => x.CreationTime >= start).ToList();
 
@@ -55,7 +55,7 @@ public class ReportAppService : FeSektyAppService, IReportAppService
         var driverCounts = rides
             .Where(x => x.Status == RideStatus.Completed)
             .GroupBy(x => x.DriverUserId)
-            .Select(g => new { UserId = g.Key, Count = g.Count() })
+            .Select(g => new { UserId = g.Key, Count = g.Count(), Earnings = g.Sum(x => x.TotalTripCost) })
             .OrderByDescending(x => x.Count)
             .Take(5)
             .ToList();
@@ -72,6 +72,7 @@ public class ReportAppService : FeSektyAppService, IReportAppService
                 Name = user == null ? null : ($"{user.Name} {user.Surname}".Trim() is { Length: > 0 } n ? n : user.UserName),
                 LicenseNumber = profile?.LicenseNumber,
                 CompletedRides = x.Count,
+                Earnings = x.Earnings,
                 Rating = profile?.Rating
             };
         }).ToList();

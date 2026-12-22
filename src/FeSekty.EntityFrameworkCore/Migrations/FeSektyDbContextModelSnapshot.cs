@@ -24,6 +24,15 @@ namespace FeSekty.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence<int>("AppComplaintNumbers")
+                .StartsAt(101L);
+
+            modelBuilder.HasSequence<int>("AppRideNumbers")
+                .StartsAt(1001L);
+
+            modelBuilder.HasSequence<int>("AppRideRequestNumbers")
+                .StartsAt(1001L);
+
             modelBuilder.Entity("FeSekty.Complaints.Complaint", b =>
                 {
                     b.Property<Guid>("Id")
@@ -83,6 +92,11 @@ namespace FeSekty.Migrations
                     b.Property<Guid?>("LastModifierId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("LastModifierId");
+
+                    b.Property<int>("Number")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [AppComplaintNumbers]");
 
                     b.Property<int>("Priority")
                         .HasColumnType("int");
@@ -721,6 +735,11 @@ namespace FeSekty.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("LastModifierId");
 
+                    b.Property<int>("Number")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [AppRideNumbers]");
+
                     b.Property<double?>("PickupLatitude")
                         .HasColumnType("float");
 
@@ -833,6 +852,11 @@ namespace FeSekty.Migrations
                     b.Property<Guid?>("LastModifierId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("LastModifierId");
+
+                    b.Property<int>("Number")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [AppRideRequestNumbers]");
 
                     b.Property<Guid>("RideId")
                         .HasColumnType("uniqueidentifier");

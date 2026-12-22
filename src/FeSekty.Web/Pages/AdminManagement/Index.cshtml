@@ -4,6 +4,9 @@
 @using FeSekty.Localization
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@using Microsoft.AspNetCore.Authorization
+@using Volo.Abp.Identity
+@inject IAuthorizationService AuthorizationService
 @inject IPageLayout PageLayout
 @inject IHtmlLocalizer<FeSektyResource> L
 @{
@@ -15,21 +18,23 @@
     <abp-script src="/Pages/AdminManagement/index.js" />
 }
 
-<input type="search" class="fs-search" placeholder="@L["SearchAdmins"].Value" aria-label="@L["SearchAdmins"].Value" />
+<input type="search" class="fs-search" placeholder="@L["SearchPlaceholder"].Value" aria-label="@L["SearchAdmins"].Value" />
 
 <div class="fs-head">
     <div>
         <h1>@L["Menu:AdminManagement"]</h1>
         <div class="fs-sub">@L["AdminManagementSub"]</div>
     </div>
+    <div class="fs-head-actions">
+        @if (await AuthorizationService.IsGrantedAsync(IdentityPermissions.Roles.Default))
+        {
+            <a class="fs-btn fs-btn-ghost" href="~/Identity/Roles">@L["ManageRoles"]</a>
+        }
+        <a class="fs-btn" href="~/Identity/Users">@L["ManageUsers"]</a>
+    </div>
 </div>
 
-<div class="fs-stats" id="Stats" style="grid-template-columns: repeat(3, 1fr)"></div>
-
-<div class="fs-bar">
-    <div class="fs-filters"></div>
-    <div class="fs-bar-end"></div>
-</div>
+<div class="fs-stats fs-stats-3" id="Stats"></div>
 
 <div class="fs-card fs-table-card">
     <table id="AdminsTable" class="w-100"></table>

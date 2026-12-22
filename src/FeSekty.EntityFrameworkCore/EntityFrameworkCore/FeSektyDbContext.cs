@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using FeSekty.Complaints;
 using FeSekty.Dashboard;
 using FeSekty.Notifications;
@@ -214,5 +215,27 @@ public class FeSektyDbContext :
             b.Property(x => x.TargetUrl).HasMaxLength(NotificationConsts.MaxTargetUrlLength);
             b.HasIndex(x => new { x.UserId, x.IsRead });
         });
+
+        ConfigureNumber<Ride>(builder, "RideNumbers", 1001);
+        ConfigureNumber<RideJoinRequest>(builder, "RideRequestNumbers", 1001);
+        ConfigureNumber<Complaint>(builder, "ComplaintNumbers", 101);
+    }
+
+    private void ConfigureNumber<TEntity>(ModelBuilder builder, string sequence, int start) where TEntity : class
+    {
+        var number = builder.Entity<TEntity>().Property<int>("Number").ValueGeneratedOnAdd();
+        number.Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
+
+        if (Database.IsSqlServer())
+        {
+            var name = FeSektyConsts.DbTablePrefix + sequence;
+            builder.HasSequence<int>(name).StartsAt(start);
+            number.HasDefaultValueSql($"NEXT VALUE FOR [{name}]");
+        }
+        else
+        {
+            // The SQLite database used by the tests has no sequences.
+            number.HasDefaultValue(0);
+        }
     }
 }

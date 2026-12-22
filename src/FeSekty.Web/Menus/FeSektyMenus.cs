@@ -19,4 +19,5 @@ public class FeSektyMenus
     public const string Reviews = Prefix + ".Reviews";
     public const string Notifications = Prefix + ".Notifications";
     public const string Settings = Prefix + ".Settings";
+    public const string LogOut = Prefix + ".LogOut";
 }
